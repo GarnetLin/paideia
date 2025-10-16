@@ -1,0 +1,184 @@
+.page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    background-color: #fff;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial;
+    color: #222;
+  }
+  
+  .main {
+    width: 100%;
+    max-width: 1200px;
+  }
+  
+  .container {
+    display: flex;
+    height: 100vh;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3.5rem;
+    width: 100%;
+  }
+  
+  .left {
+    flex: 0 0 40%;
+    height: 100vh;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  
+  .overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 4rem;
+    box-sizing: border-box;
+  }
+  
+  .right h1 {
+    margin: 0 0 1rem 0;
+    color: #333;
+    font-size: 2rem;
+  }
+  
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 700px;
+    width: 100%;
+  }
+  
+  .form input[type="text"],
+  .form input[type="email"],
+  .form input[type="password"] {
+    padding: 1.2rem 1rem;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 16px;
+    background-color: #fff;
+    font-size: 1rem;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  
+  .form input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 4px 18px rgba(57, 126, 250, 0.12);
+  }
+  
+  .checkboxRow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #333;
+    font-size: 0.95rem;
+  }
+  
+  .checkboxRow input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    border: 1px solid #cfcfcf;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+  }
+  
+  .actionButton {
+    padding: 1rem;
+    background-color: var(--primary);
+    color: #fff;
+    border-radius: 32px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.18s ease, transform 0.06s ease;
+    text-align: center;
+    width: 100%;
+    border: 0;
+  }
+  
+  .actionButton:disabled {
+    background-color: #a3c1f3;
+    cursor: not-allowed;
+    opacity: 0.95;
+  }
+  
+  .error {
+    color: var(--danger);
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+  
+  .success {
+    color: #15803d;
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+  
+  .actionsRow {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1.25rem;
+  }
+  
+  .secondaryButton {
+    padding: 0.85rem 1rem;
+    color: #091216;
+    border-radius: 32px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.15s;
+    background: none;
+    border: 0;
+  }
+  
+  .outlinedButton {
+    padding: 0.85rem 1rem;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 32px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.12s;
+  }
+  
+  .secondaryButton:hover,
+  .outlinedButton:hover {
+    background-color: var(--muted);
+  }
+  
+  @media (max-width: 880px) {
+    .container {
+      flex-direction: column;
+      gap: 1.25rem;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+    .left {
+      width: 100%;
+      flex: 0 0 auto;
+      height: 40vh;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+    }
+    .right {
+      padding: 2rem;
+    }
+  }
+  

@@ -1,7 +1,11 @@
+/* Normalize some defaults for consistent cross-browser appearance */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #397efa;
+  --primary-600: #397efa;
+  --muted: #f2f2f2;
+  --danger: #e03b3b;
 }
+
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -9,6 +13,14 @@
     --foreground: #ededed;
   }
 }
+
+/* globals.css (or similar global file) */
+html, body, #__next {
+  height: 100%;
+  margin: 0;         /* remove default browser margin */
+  padding: 0;
+}
+
 
 html,
 body {
@@ -40,3 +52,11 @@ a {
     color-scheme: dark;
   }
 }
+
+
+
+
+
+
+
+
