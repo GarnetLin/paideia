@@ -1,0 +1,159 @@
+/* Sidebar */
+.sidebar {
+  width: 280px;
+  background: #fff;
+  border-right: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+}
+
+.sidebarContent {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.branding {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.brandIcon {
+  font-size: 1.5rem;
+}
+
+.brandName {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e40af;
+  margin: 0;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #6b7280;
+  transition: all 0.2s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.navItem:hover {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.activeNavItem {
+  background: #1e40af;
+  color: #fff;
+}
+
+.navIcon {
+  font-size: 1rem;
+}
+
+.premiumSection {
+  margin-top: auto;
+}
+
+.premiumCard {
+  background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.premiumTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+}
+
+.premiumDescription {
+  font-size: 0.875rem;
+  margin: 0 0 1rem 0;
+  opacity: 0.9;
+}
+
+.premiumButton {
+  background: #1e40af;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.premiumButton:hover {
+  background: #1d4ed8;
+}
+
+.premiumIllustration {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  opacity: 0.3;
+}
+
+.premiumIcon {
+  font-size: 3rem;
+}
+
+/* Dark theme variant for course page */
+.sidebar.dark {
+  background: #111827;
+  border-right-color: #374151;
+}
+
+.sidebar.dark .brandName {
+  color: #1e40af;
+}
+
+.sidebar.dark .navItem {
+  color: #9ca3af;
+}
+
+.sidebar.dark .navItem:hover {
+  background: #374151;
+  color: #f3f4f6;
+}
+
+.sidebar.dark .activeNavItem {
+  background: #1e40af;
+  color: #fff;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    position: relative;
+    height: auto;
+  }
+}
