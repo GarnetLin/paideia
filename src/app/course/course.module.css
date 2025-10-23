@@ -538,6 +538,134 @@
   margin-bottom: 1.5rem;
 }
 
+/* Roadmap Section - Left column styling */
+.roadmapSection {
+  background: #ffffff;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid #e4e7eb;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.roadmapTimeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+  padding-left: 0.75rem;
+}
+
+.roadmapTimeline::before {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #10b981 0%, #3b82f6 50%, #e5e7eb 100%);
+  border-radius: 1px;
+}
+
+.roadmapItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  position: relative;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+.roadmapItem:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
+}
+
+.roadmapDot {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+  position: relative;
+  z-index: 2;
+}
+
+.roadmapItem.completed .roadmapDot {
+  background: #10b981;
+  box-shadow: 0 0 0 4px #d1fae5;
+}
+
+.roadmapItem.current .roadmapDot {
+  background: #3b82f6;
+  box-shadow: 0 0 0 4px #dbeafe;
+  animation: pulse 2s infinite;
+}
+
+.roadmapItem.upcoming .roadmapDot {
+  background: #e5e7eb;
+  box-shadow: 0 0 0 4px #f3f4f6;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px #dbeafe;
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.2);
+  }
+}
+
+.roadmapContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.roadmapTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.roadmapDescription {
+  font-size: 0.875rem;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.roadmapStatus {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  width: fit-content;
+}
+
+.roadmapItem.completed .roadmapStatus {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.roadmapItem.current .roadmapStatus {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.roadmapItem.upcoming .roadmapStatus {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
 .sidebarTitle {
   font-size: 1rem;
   font-weight: 600;
@@ -788,13 +916,13 @@
 }
 
 .solvedStatus {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: #10b981;
   font-weight: 500;
 }
 
 .attemptingStatus {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: #9ca3af;
 }
 

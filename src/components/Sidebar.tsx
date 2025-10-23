@@ -21,9 +21,6 @@ export default function Sidebar({ activeTab = "overview", onTabChange }: Sidebar
       case "overview":
         router.push('/home');
         break;
-      case "profile":
-        router.push('/profile');
-        break;
       case "course":
         router.push('/course');
         break;
@@ -60,29 +57,7 @@ export default function Sidebar({ activeTab = "overview", onTabChange }: Sidebar
             Courses
           </button>
           
-          <button 
-            className={`${styles.navItem} ${activeTab === 'instructors' ? styles.activeNavItem : ''}`}
-            onClick={() => handleTabClick('instructors')}
-          >
-            <span className={styles.navIcon}>👥</span>
-            Instructors
-          </button>
-          
-          <button 
-            className={`${styles.navItem} ${activeTab === 'reports' ? styles.activeNavItem : ''}`}
-            onClick={() => handleTabClick('reports')}
-          >
-            <span className={styles.navIcon}>📈</span>
-            Reports
-          </button>
-          
-          <button 
-            className={`${styles.navItem} ${activeTab === 'profile' ? styles.activeNavItem : ''}`}
-            onClick={() => handleTabClick('profile')}
-          >
-            <span className={styles.navIcon}>👤</span>
-            Profile
-          </button>
+    
         </nav>
 
         {/* Premium Section */}

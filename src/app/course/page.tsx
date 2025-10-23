@@ -95,35 +95,35 @@ export default function CourseDetails() {
                   <div className={styles.mainProgressCard}>
                     <div className={styles.progressVisual}>
                       <div className={styles.circularProgress}>
-                        <svg className={styles.progressRing} viewBox="0 0 200 200">
+                        <svg className={styles.progressRing} viewBox="0 0 280 280">
                           {/* Background semicircle */}
                           <path
-                            d="M 20 100 A 80 80 0 0 1 180 100"
+                            d="M 28 140 A 112 112 0 0 1 252 140"
                             fill="none"
                             stroke="#9ca3af"
-                            strokeWidth="16"
+                            strokeWidth="20"
                             strokeLinecap="round"
                           />
                           {/* Documentation progress (teal) */}
                           <path
-                            d="M 20 100 A 80 80 0 0 1 180 100"
+                            d="M 28 140 A 112 112 0 0 1 252 140"
                             fill="none"
                             stroke="#14b8a6"
-                            strokeWidth="16"
+                            strokeWidth="20"
                             strokeLinecap="round"
-                            strokeDasharray={`${(courseProgress.documentation.solved / courseProgress.documentation.total) * 251.33} 251.33`}
+                            strokeDasharray={`${(courseProgress.documentation.solved / courseProgress.documentation.total) * 351.86} 351.86`}
                             strokeDashoffset="0"
                             className={styles.documentationProgress}
                           />
                           {/* Resources progress (yellow) */}
                           <path
-                            d="M 20 100 A 80 80 0 0 1 180 100"
+                            d="M 28 140 A 112 112 0 0 1 252 140"
                             fill="none"
                             stroke="#f59e0b"
-                            strokeWidth="16"
+                            strokeWidth="20"
                             strokeLinecap="round"
-                            strokeDasharray={`${(courseProgress.resources.solved / courseProgress.resources.total) * 251.33} 251.33`}
-                            strokeDashoffset={`${-((courseProgress.documentation.solved / courseProgress.documentation.total) * 251.33)}`}
+                            strokeDasharray={`${(courseProgress.resources.solved / courseProgress.resources.total) * 351.86} 351.86`}
+                            strokeDashoffset={`${-((courseProgress.documentation.solved / courseProgress.documentation.total) * 351.86)}`}
                             className={styles.resourcesProgress}
                           />
                         </svg>
@@ -141,95 +141,78 @@ export default function CourseDetails() {
                 </div>
               </section>
 
-            
-
-            </div>
-
-            {/* Right Column - Course Information */}
-            <div className={styles.rightColumn}>
-              {/* Course Statistics */}
-              <section className={styles.statsSection}>
-                <h3 className={styles.sidebarTitle}>Course Statistics</h3>
-                <div className={styles.statsGrid}>
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>⏱️</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>24h</span>
-                      <span className={styles.statLabel}>Time Spent</span>
+              {/* Learning Roadmap */}
+              <section className={styles.roadmapSection}>
+                <h3 className={styles.sectionTitle}>Learning Roadmap</h3>
+                <div className={styles.roadmapTimeline}>
+                  <div className={`${styles.roadmapItem} ${styles.completed}`}>
+                    <div className={styles.roadmapDot}></div>
+                    <div className={styles.roadmapContent}>
+                      <span className={styles.roadmapTitle}>JavaScript Basics</span>
+                      <span className={styles.roadmapDescription}>Variables, functions, and syntax fundamentals</span>
+                      <span className={styles.roadmapStatus}>Completed</span>
                     </div>
                   </div>
                   
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>🔥</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>7</span>
-                      <span className={styles.statLabel}>Day Streak</span>
+                  <div className={`${styles.roadmapItem} ${styles.current}`}>
+                    <div className={styles.roadmapDot}></div>
+                    <div className={styles.roadmapContent}>
+                      <span className={styles.roadmapTitle}>DOM Manipulation</span>
+                      <span className={styles.roadmapDescription}>Working with HTML elements and event handling</span>
+                      <span className={styles.roadmapStatus}>In Progress</span>
                     </div>
                   </div>
                   
-                
+                  <div className={`${styles.roadmapItem} ${styles.upcoming}`}>
+                    <div className={styles.roadmapDot}></div>
+                    <div className={styles.roadmapContent}>
+                      <span className={styles.roadmapTitle}>Async Programming</span>
+                      <span className={styles.roadmapDescription}>Promises, async/await, and asynchronous operations</span>
+                      <span className={styles.roadmapStatus}>Upcoming</span>
+                    </div>
+                  </div>
                   
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>📈</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>85%</span>
-                      <span className={styles.statLabel}>Accuracy</span>
+                  <div className={`${styles.roadmapItem} ${styles.upcoming}`}>
+                    <div className={styles.roadmapDot}></div>
+                    <div className={styles.roadmapContent}>
+                      <span className={styles.roadmapTitle}>ES6+ Features</span>
+                      <span className={styles.roadmapDescription}>Modern JavaScript syntax and advanced concepts</span>
+                      <span className={styles.roadmapStatus}>Upcoming</span>
+                    </div>
+                  </div>
+                  
+                  <div className={`${styles.roadmapItem} ${styles.upcoming}`}>
+                    <div className={styles.roadmapDot}></div>
+                    <div className={styles.roadmapContent}>
+                      <span className={styles.roadmapTitle}>Project Building</span>
+                      <span className={styles.roadmapDescription}>Real-world applications and portfolio projects</span>
+                      <span className={styles.roadmapStatus}>Upcoming</span>
+                    </div>
+                  </div>
+                  
+                  <div className={`${styles.roadmapItem} ${styles.upcoming}`}>
+                    <div className={styles.roadmapDot}></div>
+                    <div className={styles.roadmapContent}>
+                      <span className={styles.roadmapTitle}>Testing & Debugging</span>
+                      <span className={styles.roadmapDescription}>Unit testing, debugging techniques, and best practices</span>
+                      <span className={styles.roadmapStatus}>Upcoming</span>
+                    </div>
+                  </div>
+                  
+                  <div className={`${styles.roadmapItem} ${styles.upcoming}`}>
+                    <div className={styles.roadmapDot}></div>
+                    <div className={styles.roadmapContent}>
+                      <span className={styles.roadmapTitle}>Performance Optimization</span>
+                      <span className={styles.roadmapDescription}>Code optimization, performance monitoring, and best practices</span>
+                      <span className={styles.roadmapStatus}>Upcoming</span>
                     </div>
                   </div>
                 </div>
               </section>
 
-              {/* Documentation Section */}
-              <section className={styles.documentationSection}>
-                <h3 className={styles.sidebarTitle}>Documentation</h3>
-                <div className={styles.docList}>
-                  <div className={styles.docItem}>
-                    <div className={styles.docIcon}>📖</div>
-                    <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Getting Started</span>
-                      <span className={styles.docDescription}>Introduction to JavaScript basics</span>
-                    </div>
-                    <span className={styles.docStatus}>✅</span>
-                  </div>
-                  
-                  <div className={styles.docItem}>
-                    <div className={styles.docIcon}>🔧</div>
-                    <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Variables & Data Types</span>
-                      <span className={styles.docDescription}>Understanding JS data structures</span>
-                    </div>
-                    <span className={styles.docStatus}>✅</span>
-                  </div>
-                  
-                  <div className={styles.docItem}>
-                    <div className={styles.docIcon}>⚡</div>
-                    <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Functions</span>
-                      <span className={styles.docDescription}>Creating and using functions</span>
-                    </div>
-                    <span className={styles.docStatus}>🔄</span>
-                  </div>
-                  
-                  <div className={styles.docItem}>
-                    <div className={styles.docIcon}>🔄</div>
-                    <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Loops & Control Flow</span>
-                      <span className={styles.docDescription}>Conditional statements and loops</span>
-                    </div>
-                    <span className={styles.docStatus}>⏳</span>
-                  </div>
-                  
-                  <div className={styles.docItem}>
-                    <div className={styles.docIcon}>🏗️</div>
-                    <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Objects & Arrays</span>
-                      <span className={styles.docDescription}>Working with complex data</span>
-                    </div>
-                    <span className={styles.docStatus}>⏳</span>
-                  </div>
-                </div>
-              </section>
             </div>
+
+           
           </div>
         </main>
       </div>
