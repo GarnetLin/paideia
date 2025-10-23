@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  background-color: #1f2937;
+  background-color: #f9fafb;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
   display: flex;
 }
@@ -315,11 +315,13 @@
 
 /* Progress Section */
 .progressSection {
-  background: #374151;
+  background: #fff;
   padding: 2rem;
   border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
   display: flex;
   justify-content: center;
+  margin-bottom: 2rem;
 }
 
 .progressContainer {
@@ -399,15 +401,17 @@
 
 /* Difficulty Section */
 .difficultySection {
-  background: #374151;
+  background: #fff;
   padding: 2rem;
   border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 2rem;
 }
 
 .sectionTitle {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #fff;
+  color: #111827;
   margin: 0 0 1.5rem 0;
 }
 
@@ -418,7 +422,7 @@
 }
 
 .difficultyCard {
-  background: #4b5563;
+  background: #f9fafb;
   padding: 1.5rem;
   border-radius: 0.75rem;
   border-left: 4px solid;
@@ -430,10 +434,6 @@
 
 .mediumCard {
   border-left-color: #f59e0b;
-}
-
-.hardCard {
-  border-left-color: #ef4444;
 }
 
 .difficultyHeader {
@@ -477,24 +477,27 @@
 .difficultyNumbers {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #fff;
+  color: #111827;
 }
 
 /* Stats Section */
 .statsSection {
-  background: #374151;
-  padding: 2rem;
+  background: #fff;
+
   border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 1.5rem;
 }
 
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  padding: 1.5rem;
   gap: 1rem;
 }
 
 .statCard {
-  background: #4b5563;
+  background: #f9fafb;
   padding: 1.5rem;
   border-radius: 0.5rem;
   display: flex;
@@ -514,28 +517,31 @@
 .statNumber {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #fff;
+  color: #111827;
 }
 
 .statLabel {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 /* Right Sidebar */
 .courseNavSection,
 .documentationSection,
 .roadmapSection,
-.actionsSection {
-  background: #374151;
+.actionsSection,
+.statsSection {
+  background: #fff;
   padding: 1.5rem;
   border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 1.5rem;
 }
 
 .sidebarTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #fff;
+  color: #111827;
   margin: 0 0 1rem 0;
 }
 
@@ -546,8 +552,8 @@
 }
 
 .navTab {
-  background: #4b5563;
-  color: #9ca3af;
+  background: #f3f4f6;
+  color: #6b7280;
   border: none;
   padding: 0.5rem 1rem;
   border-radius: 0.375rem;
@@ -557,8 +563,8 @@
 }
 
 .navTab:hover {
-  background: #6b7280;
-  color: #fff;
+  background: #e5e7eb;
+  color: #374151;
 }
 
 .activeNavTab {
@@ -577,7 +583,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem;
-  background: #4b5563;
+  background: #f9fafb;
   border-radius: 0.5rem;
 }
 
@@ -594,12 +600,12 @@
 .docTitle {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #fff;
+  color: #111827;
 }
 
 .docDescription {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .docStatus {
@@ -658,12 +664,12 @@
 .roadmapTitle {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #fff;
+  color: #111827;
 }
 
 .roadmapDescription {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .roadmapStatus {
@@ -680,7 +686,7 @@
 }
 
 .upcoming .roadmapStatus {
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .actionButtons {
@@ -690,8 +696,8 @@
 }
 
 .actionButton {
-  background: #4b5563;
-  color: #fff;
+  background: #f3f4f6;
+  color: #374151;
   border: none;
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
@@ -705,11 +711,208 @@
 }
 
 .actionButton:hover {
-  background: #6b7280;
+  background: #e5e7eb;
 }
 
 .actionIcon {
   font-size: 1rem;
+}
+
+/* Resources & Progress Section */
+.resourcesSection {
+  background: #ffffff;
+  border-radius: 1rem;
+  border-color: #e4e7eb;
+  border: 1px solid;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.resourcesContainer {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.mainProgressCard {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.progressVisual {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+.circularProgress {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.progressRing {
+  width: 100%;
+  height: 100%;
+}
+
+.progressCenter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: white;
+}
+
+.mainProgressNumber {
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1;
+  color: #000;
+}
+
+.mainProgressTotal {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #9ca3af;
+  margin-left: 0.25rem;
+}
+
+.progressStatus {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.solvedStatus {
+  font-size: 0.875rem;
+  color: #10b981;
+  font-weight: 500;
+}
+
+.attemptingStatus {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.difficultyBreakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 120px;
+}
+
+.difficultyCard {
+  background: #f9fafb;
+  border-radius: 0.75rem;
+
+  padding: 1rem;
+  text-align: center;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.difficultyCard:hover {
+  border-color: #e4e7eb;
+}
+
+.documentationCard {
+  border-left: 4px solid #14b8a6;
+}
+
+.resourcesCard {
+  border-left: 4px solid #f59e0b;
+}
+
+.difficultyLabel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #000;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.difficultyNumbers {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #9ca3af;
+}
+
+/* Resources List Section */
+.resourcesListSection {
+  background: #1f2937;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.resourcesList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.resourceItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #374151;
+  border-radius: 0.75rem;
+  transition: background-color 0.2s ease;
+}
+
+.resourceItem:hover {
+  background: #4b5563;
+}
+
+.resourceIcon {
+  font-size: 1.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1f2937;
+  border-radius: 0.5rem;
+}
+
+.resourceInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.resourceTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.resourceCount {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.resourceStatus {
+  font-size: 1.25rem;
+  width: 2rem;
+  text-align: center;
+}
+
+/* Progress Ring Animations */
+.documentationProgress {
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s ease;
+}
+
+.resourcesProgress {
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s ease;
 }
 
 /* Responsive Design */

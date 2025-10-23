@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
 import Link from "next/link";
+import { useAuth } from "../hooks/useAuth";
 
 async function loginUser(email: string, password: string) {
   try {
@@ -13,7 +14,6 @@ async function loginUser(email: string, password: string) {
       password,
     });
 
-    console.log(response.data)
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error)) {
@@ -31,27 +31,31 @@ async function loginUser(email: string, password: string) {
 
 export default function Home() {
   const router = useRouter();
+  const { isLoading, isAuthenticated, login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.push('/home');
+    }
+  }, [isLoading, isAuthenticated, router]);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setSuccess(null);
 
     try {
       const response = await loginUser(email, password);
-      // Store token in localStorage
-      localStorage.setItem('token', response.token);
-      localStorage.setItem('user', JSON.stringify(response.user));
-      setSuccess(`Welcome back, ${response.user.username}!`);
+      // Use the login function from useAuth hook
+      login(response.token, response.user);
       
       // Navigate to home page after successful login
       setTimeout(() => {
         router.push('/home');
-      }, 1500);
+      }, 100);
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
@@ -59,6 +63,37 @@ export default function Home() {
         setError("An unexpected error occurred.");
       }
     }
+  }
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.container}>
+          <div className={styles.left}>
+            <div className={styles.branding}>
+              <h1 className={styles.brandTitle}>Paideia</h1>
+            </div>
+          </div>
+          <div className={styles.right}>
+            <div className={styles.authContainer}>
+              <div style={{ textAlign: 'center', padding: '2rem' }}>
+                <div style={{ 
+                  width: '40px', 
+                  height: '40px', 
+                  border: '4px solid #f3f3f3',
+                  borderTop: '4px solid #007bff',
+                  borderRadius: '50%',
+                  animation: 'spin 1s linear infinite',
+                  margin: '0 auto 1rem'
+                }}></div>
+                <p>Checking authentication...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -117,7 +152,6 @@ export default function Home() {
               </button>
               
               {error && <div className={styles.error}>{error}</div>}
-              {success && <div className={styles.success}>{success}</div>}
             </form>
 
             {/* Links */}

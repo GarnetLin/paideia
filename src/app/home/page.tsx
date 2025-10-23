@@ -1,52 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import styles from "./home.module.css";
-
-interface User {
-  id: string;
-  username: string;
-  email: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import { useAuth } from "../../hooks/useAuth";
 
 export default function Home() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("overview");
+  const { user, isLoading } = useAuth();
 
+  // Redirect to login if not authenticated
   useEffect(() => {
-    // Check if user is authenticated
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
-
-    if (!token || !userData) {
+    if (!isLoading && !user) {
       router.push('/');
-      return;
     }
-
-    try {
-      const parsedUser = JSON.parse(userData);
-      setUser(parsedUser);
-    } catch (error) {
-      console.error('Error parsing user data:', error);
-      router.push('/');
-      return;
-    }
-
-    setIsLoading(false);
-  }, [router]);
-
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    router.push('/');
-  };
+  }, [isLoading, user, router]);
 
   if (isLoading) {
     return (
@@ -126,8 +95,6 @@ export default function Home() {
                   <div className={styles.tableHeader}>
                     <span>Course Title</span>
                     <span>Lessons Completed</span>
-                    <span>Duration</span>
-                    <span>Instructor</span>
                   </div>
                   
                   <div className={styles.tableRow}>
@@ -136,11 +103,7 @@ export default function Home() {
                       <span className={styles.courseTitle}>UX Design Certificate</span>
                     </div>
                     <span className={styles.progress}>18/40 (48%)</span>
-                    <span className={styles.duration}>24h 13m 28s</span>
-                    <div className={styles.instructor}>
-                      <div className={styles.instructorAvatar}>S</div>
-                      <span>Sloan</span>
-                    </div>
+                 
                   </div>
                   
                   <div className={styles.tableRow}>
@@ -149,18 +112,13 @@ export default function Home() {
                       <span className={styles.courseTitle}>SEO Experts from Zero</span>
                     </div>
                     <span className={styles.progress}>21/23 (97%)</span>
-                    <span className={styles.duration}>10h 0m 0s</span>
-                    <div className={styles.instructor}>
-                      <div className={styles.instructorAvatar}>M</div>
-                      <span>Mckinney</span>
-                    </div>
+                   
                   </div>
                   
                   <div 
                     className={styles.tableRow}
                     onClick={() => {
                       console.log('Attempting to navigate to course page');
-                      alert('Click detected! Navigating...');
                       router.push('/course');
                     }}
                   >
@@ -169,11 +127,7 @@ export default function Home() {
                       <span className={styles.courseTitle}>JavaScript Fundamentals</span>
                     </div>
                     <span className={styles.progress}>151/3721 (4%)</span>
-                    <span className={styles.duration}>24h 13m 28s</span>
-                    <div className={styles.instructor}>
-                      <div className={styles.instructorAvatar}>J</div>
-                      <span>Johnson</span>
-                    </div>
+                  
                   </div>
                 </div>
               </section>

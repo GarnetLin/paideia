@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import styles from "./profile.module.css";
+import { useAuth } from "../../hooks/useAuth";
 
 interface User {
   id: string;
@@ -16,8 +17,7 @@ interface User {
 
 export default function Profile() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user, isLoading } = useAuth();
   const [activeTab, setActiveTab] = useState("profile");
   const [isEditing, setIsEditing] = useState(false);
   
@@ -33,22 +33,19 @@ export default function Profile() {
     phone: "",
   });
 
+  // Redirect to login if not authenticated
   useEffect(() => {
-    // Check if user is authenticated
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
-
-    if (!token || !userData) {
+    if (!isLoading && !user) {
       router.push('/');
-      return;
     }
+  }, [isLoading, user, router]);
 
-    try {
-      const parsedUser = JSON.parse(userData);
-      setUser(parsedUser);
+  // Initialize form data when user is available
+  useEffect(() => {
+    if (user) {
       setFormData({
-        username: parsedUser.username,
-        email: parsedUser.email,
+        username: user.username,
+        email: user.email,
         firstName: "",
         lastName: "",
         bio: "Passionate learner exploring new technologies and skills.",
@@ -56,14 +53,8 @@ export default function Profile() {
         website: "https://example.com",
         phone: "+1 (555) 123-4567",
       });
-    } catch (error) {
-      console.error('Error parsing user data:', error);
-      router.push('/');
-      return;
     }
-
-    setIsLoading(false);
-  }, [router]);
+  }, [user]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;

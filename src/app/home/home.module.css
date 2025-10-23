@@ -450,30 +450,6 @@
   color: #6b7280;
 }
 
-.duration {
-  font-size: 0.875rem;
-  color: #6b7280;
-}
-
-.instructor {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.instructorAvatar {
-  width: 1.5rem;
-  height: 1.5rem;
-  background: #1e40af;
-  color: #fff;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 /* Recommended Courses */
 .recommendedHeader {
   display: flex;
