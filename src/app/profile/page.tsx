@@ -4,80 +4,137 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
+import { userService, User, UpdateUserData } from "../../services/api";
 import styles from "./profile.module.css";
-
-interface User {
-  id: string;
-  username: string;
-  email: string;
-  createdAt: string;
-  updatedAt: string;
-}
 
 export default function Profile() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("profile");
   const [isEditing, setIsEditing] = useState(false);
-  
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
   // Form states
   const [formData, setFormData] = useState({
     username: "",
     email: "",
-    firstName: "",
-    lastName: "",
     bio: "",
-    location: "",
-    website: "",
-    phone: "",
+    skills: [] as string[],
   });
 
   useEffect(() => {
-    // Check if user is authenticated
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
+    const fetchUserData = async () => {
+      try {
+        // Check if user is authenticated
+        const token = localStorage.getItem("token");
+        if (!token) {
+          router.push("/");
+          return;
+        }
 
-    if (!token || !userData) {
-      router.push('/');
-      return;
-    }
+        // Fetch fresh user data from API
+        const userData = await userService.getCurrentUser();
+        setUser(userData);
+        setFormData({
+          username: userData.username,
+          email: userData.email,
+          bio: userData.bio || "",
+          skills: userData.skills || [],
+        });
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+        setError("Failed to load profile data");
+        // If API call fails, try to use cached data
+        const cachedUser = localStorage.getItem("user");
+        if (cachedUser) {
+          try {
+            const parsedUser = JSON.parse(cachedUser);
+            setUser(parsedUser);
+            setFormData({
+              username: parsedUser.username,
+              email: parsedUser.email,
+              bio: parsedUser.bio || "",
+              skills: parsedUser.skills || [],
+            });
+          } catch (parseError) {
+            router.push("/");
+            return;
+          }
+        } else {
+          router.push("/");
+          return;
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-    try {
-      const parsedUser = JSON.parse(userData);
-      setUser(parsedUser);
-      setFormData({
-        username: parsedUser.username,
-        email: parsedUser.email,
-        firstName: "",
-        lastName: "",
-        bio: "Passionate learner exploring new technologies and skills.",
-        location: "San Francisco, CA",
-        website: "https://example.com",
-        phone: "+1 (555) 123-4567",
-      });
-    } catch (error) {
-      console.error('Error parsing user data:', error);
-      router.push('/');
-      return;
-    }
-
-    setIsLoading(false);
+    fetchUserData();
   }, [router]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
+    // Clear error when user starts typing
+    if (error) setError(null);
   };
 
-  const handleSave = () => {
-    // Here you would typically make an API call to update the user profile
-    console.log('Saving profile data:', formData);
-    setIsEditing(false);
-    // Show success message
+  const handleSkillsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const skillsArray = value
+      .split(",")
+      .map((skill) => skill.trim())
+      .filter((skill) => skill);
+    setFormData((prev) => ({
+      ...prev,
+      skills: skillsArray,
+    }));
+    if (error) setError(null);
+  };
+
+  const handleSave = async () => {
+    if (!user) return;
+
+    setIsSaving(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      // Prepare update data
+      const updateData: UpdateUserData = {
+        username: formData.username,
+        email: formData.email,
+        bio: formData.bio,
+        skills: formData.skills,
+      };
+
+      // Call API to update profile
+      const updatedUser = await userService.updateProfile(updateData);
+
+      // Update local state
+      setUser(updatedUser);
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+
+      setSuccess("Profile updated successfully!");
+      setIsEditing(false);
+
+      // Clear success message after 3 seconds
+      setTimeout(() => setSuccess(null), 3000);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      setError(
+        error instanceof Error ? error.message : "Failed to update profile"
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
@@ -86,15 +143,50 @@ export default function Profile() {
       setFormData({
         username: user.username,
         email: user.email,
-        firstName: "",
-        lastName: "",
-        bio: "Passionate learner exploring new technologies and skills.",
-        location: "San Francisco, CA",
-        website: "https://example.com",
-        phone: "+1 (555) 123-4567",
+        bio: user.bio || "",
+        skills: user.skills || [],
       });
     }
     setIsEditing(false);
+    setError(null);
+    setSuccess(null);
+  };
+
+  const handleDeleteAccount = async () => {
+    if (
+      !confirm(
+        "Are you sure you want to delete your account? This action cannot be undone."
+      )
+    ) {
+      return;
+    }
+
+    try {
+      await userService.deleteAccount();
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      router.push("/");
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      setError(
+        error instanceof Error ? error.message : "Failed to delete account"
+      );
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!user?.email) return;
+
+    try {
+      await userService.resetPassword(user.email);
+      setSuccess("Password reset email sent! Check your inbox.");
+      setTimeout(() => setSuccess(null), 5000);
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      setError(
+        error instanceof Error ? error.message : "Failed to send reset email"
+      );
+    }
   };
 
   if (isLoading) {
@@ -124,12 +216,13 @@ export default function Profile() {
           <div className={styles.headerLeft}>
             <h2 className={styles.pageTitle}>Profile Settings</h2>
           </div>
-          
+
           <div className={styles.headerRight}>
-           
             <div className={styles.userProfile}>
               <div className={styles.profilePicture}>
-                <span className={styles.profileInitial}>{user.username.charAt(0).toUpperCase()}</span>
+                <span className={styles.profileInitial}>
+                  {user.username.charAt(0).toUpperCase()}
+                </span>
               </div>
               <div className={styles.profileInfo}>
                 <span className={styles.profileName}>{user.username}</span>
@@ -142,6 +235,20 @@ export default function Profile() {
 
         {/* Content Area */}
         <main className={styles.content}>
+          {/* Error and Success Messages */}
+          {error && (
+            <div className={styles.errorMessage}>
+              <span className={styles.errorIcon}>⚠️</span>
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className={styles.successMessage}>
+              <span className={styles.successIcon}>✅</span>
+              {success}
+            </div>
+          )}
+
           <div className={styles.contentGrid}>
             {/* Left Column - Profile Info */}
             <div className={styles.leftColumn}>
@@ -150,30 +257,39 @@ export default function Profile() {
                 <div className={styles.profileImageSection}>
                   <div className={styles.profileImageContainer}>
                     <div className={styles.profileImage}>
-                      <span className={styles.profileImageInitial}>{user.username.charAt(0).toUpperCase()}</span>
+                      <span className={styles.profileImageInitial}>
+                        {user.username.charAt(0).toUpperCase()}
+                      </span>
                     </div>
-                    <button className={styles.changePhotoButton}>Change Photo</button>
+                    <button className={styles.changePhotoButton}>
+                      Change Photo
+                    </button>
                   </div>
                   <div className={styles.profileBasicInfo}>
                     <h1 className={styles.profileName}>{user.username}</h1>
                     <p className={styles.profileEmail}>{user.email}</p>
-                    <p className={styles.memberSince}>Member since {new Date(user.createdAt).toLocaleDateString()}</p>
+                    <p className={styles.memberSince}>
+                      Member since{" "}
+                      {new Date(user.createdAt).toLocaleDateString()}
+                    </p>
                   </div>
                 </div>
-                
+
                 <div className={styles.profileActions}>
-                  <button 
+                  <button
                     className={styles.editButton}
                     onClick={() => setIsEditing(!isEditing)}
+                    disabled={isSaving}
                   >
-                    {isEditing ? 'Cancel' : 'Edit Profile'}
+                    {isEditing ? "Cancel" : "Edit Profile"}
                   </button>
                   {isEditing && (
-                    <button 
+                    <button
                       className={styles.saveButton}
                       onClick={handleSave}
+                      disabled={isSaving}
                     >
-                      Save Changes
+                      {isSaving ? "Saving..." : "Save Changes"}
                     </button>
                   )}
                 </div>
@@ -184,32 +300,6 @@ export default function Profile() {
                 <h3 className={styles.sectionTitle}>Personal Information</h3>
                 <div className={styles.formGrid}>
                   <div className={styles.inputGroup}>
-                    <label htmlFor="firstName">First Name</label>
-                    <input
-                      id="firstName"
-                      name="firstName"
-                      type="text"
-                      value={formData.firstName}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
-                      className={styles.input}
-                    />
-                  </div>
-                  
-                  <div className={styles.inputGroup}>
-                    <label htmlFor="lastName">Last Name</label>
-                    <input
-                      id="lastName"
-                      name="lastName"
-                      type="text"
-                      value={formData.lastName}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
-                      className={styles.input}
-                    />
-                  </div>
-                  
-                  <div className={styles.inputGroup}>
                     <label htmlFor="username">Username</label>
                     <input
                       id="username"
@@ -219,9 +309,10 @@ export default function Profile() {
                       onChange={handleInputChange}
                       disabled={!isEditing}
                       className={styles.input}
+                      required
                     />
                   </div>
-                  
+
                   <div className={styles.inputGroup}>
                     <label htmlFor="email">Email</label>
                     <input
@@ -232,32 +323,7 @@ export default function Profile() {
                       onChange={handleInputChange}
                       disabled={!isEditing}
                       className={styles.input}
-                    />
-                  </div>
-                  
-                  <div className={styles.inputGroup}>
-                    <label htmlFor="phone">Phone</label>
-                    <input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
-                      className={styles.input}
-                    />
-                  </div>
-                  
-                  <div className={styles.inputGroup}>
-                    <label htmlFor="location">Location</label>
-                    <input
-                      id="location"
-                      name="location"
-                      type="text"
-                      value={formData.location}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
-                      className={styles.input}
+                      required
                     />
                   </div>
                 </div>
@@ -279,19 +345,22 @@ export default function Profile() {
                     placeholder="Tell us about yourself..."
                   />
                 </div>
-                
+
                 <div className={styles.inputGroup}>
-                  <label htmlFor="website">Website</label>
+                  <label htmlFor="skills">Skills (comma-separated)</label>
                   <input
-                    id="website"
-                    name="website"
-                    type="url"
-                    value={formData.website}
-                    onChange={handleInputChange}
+                    id="skills"
+                    name="skills"
+                    type="text"
+                    value={formData.skills.join(", ")}
+                    onChange={handleSkillsChange}
                     disabled={!isEditing}
                     className={styles.input}
-                    placeholder="https://yourwebsite.com"
+                    placeholder="JavaScript, React, Node.js, TypeScript"
                   />
+                  <small className={styles.inputHint}>
+                    Enter your skills separated by commas
+                  </small>
                 </div>
               </section>
             </div>
@@ -309,28 +378,14 @@ export default function Profile() {
                       <span className={styles.statLabel}>Courses Enrolled</span>
                     </div>
                   </div>
-                  
+
                   <div className={styles.statCard}>
                     <div className={styles.statIcon}>✅</div>
                     <div className={styles.statContent}>
                       <span className={styles.statNumber}>12</span>
-                      <span className={styles.statLabel}>Courses Completed</span>
-                    </div>
-                  </div>
-                  
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>🏆</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>8</span>
-                      <span className={styles.statLabel}>Certificates</span>
-                    </div>
-                  </div>
-                  
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>⏱️</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>156</span>
-                      <span className={styles.statLabel}>Hours Learned</span>
+                      <span className={styles.statLabel}>
+                        Courses Completed
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -343,35 +398,34 @@ export default function Profile() {
                   <div className={styles.settingItem}>
                     <div className={styles.settingIcon}>🔒</div>
                     <div className={styles.settingInfo}>
-                      <span className={styles.settingTitle}>Change Password</span>
-                      <span className={styles.settingDescription}>Update your password</span>
+                      <span className={styles.settingTitle}>
+                        Change Password
+                      </span>
+                      <span className={styles.settingDescription}>
+                        Update your password
+                      </span>
                     </div>
                     <button className={styles.settingButton}>Change</button>
                   </div>
-                  
-                  <div className={styles.settingItem}>
-                    <div className={styles.settingIcon}>🔔</div>
-                    <div className={styles.settingInfo}>
-                      <span className={styles.settingTitle}>Notifications</span>
-                      <span className={styles.settingDescription}>Manage notifications</span>
-                    </div>
-                    <button className={styles.settingButton}>Settings</button>
-                  </div>
-                  
+
                   <div className={styles.settingItem}>
                     <div className={styles.settingIcon}>🌐</div>
                     <div className={styles.settingInfo}>
                       <span className={styles.settingTitle}>Language</span>
-                      <span className={styles.settingDescription}>English (US)</span>
+                      <span className={styles.settingDescription}>
+                        English (US)
+                      </span>
                     </div>
                     <button className={styles.settingButton}>Change</button>
                   </div>
-                  
+
                   <div className={styles.settingItem}>
                     <div className={styles.settingIcon}>🌙</div>
                     <div className={styles.settingInfo}>
                       <span className={styles.settingTitle}>Theme</span>
-                      <span className={styles.settingDescription}>Light mode</span>
+                      <span className={styles.settingDescription}>
+                        Light mode
+                      </span>
                     </div>
                     <button className={styles.settingButton}>Change</button>
                   </div>
@@ -379,54 +433,15 @@ export default function Profile() {
               </section>
 
               {/* Privacy Settings */}
-              <section className={styles.privacySection}>
-                <h3 className={styles.sidebarTitle}>Privacy</h3>
-                <div className={styles.privacyList}>
-                  <div className={styles.privacyItem}>
-                    <div className={styles.privacyInfo}>
-                      <span className={styles.privacyTitle}>Profile Visibility</span>
-                      <span className={styles.privacyDescription}>Who can see your profile</span>
-                    </div>
-                    <select className={styles.privacySelect}>
-                      <option>Public</option>
-                      <option>Friends</option>
-                      <option>Private</option>
-                    </select>
-                  </div>
-                  
-                  <div className={styles.privacyItem}>
-                    <div className={styles.privacyInfo}>
-                      <span className={styles.privacyTitle}>Email Visibility</span>
-                      <span className={styles.privacyDescription}>Who can see your email</span>
-                    </div>
-                    <select className={styles.privacySelect}>
-                      <option>Private</option>
-                      <option>Friends</option>
-                      <option>Public</option>
-                    </select>
-                  </div>
-                  
-                  <div className={styles.privacyItem}>
-                    <div className={styles.privacyInfo}>
-                      <span className={styles.privacyTitle}>Activity Status</span>
-                      <span className={styles.privacyDescription}>Show when you&apos;re online</span>
-                    </div>
-                    <label className={styles.toggleSwitch}>
-                      <input type="checkbox" defaultChecked />
-                      <span className={styles.toggleSlider}></span>
-                    </label>
-                  </div>
-                </div>
-              </section>
 
               {/* Danger Zone */}
               <section className={styles.dangerSection}>
                 <h3 className={styles.sidebarTitle}>Danger Zone</h3>
                 <div className={styles.dangerActions}>
-                  <button className={styles.dangerButton}>
-                    Deactivate Account
-                  </button>
-                  <button className={styles.dangerButton}>
+                  <button
+                    className={styles.dangerButton}
+                    onClick={handleDeleteAccount}
+                  >
                     Delete Account
                   </button>
                 </div>
