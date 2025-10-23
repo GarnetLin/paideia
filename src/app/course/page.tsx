@@ -26,6 +26,7 @@ export default function CourseDetails() {
   });
 
   const [selectedRoadmapStep, setSelectedRoadmapStep] = useState<number | null>(null);
+  const [completedTasks, setCompletedTasks] = useState<Set<string>>(new Set());
 
   // Backend response data structure
   const roadmapData = {
@@ -269,6 +270,20 @@ export default function CourseDetails() {
 
   const currentStep = selectedRoadmapStep !== null ? roadmapData.items[selectedRoadmapStep] : roadmapData.items.find(item => item.status === 'current') || roadmapData.items[0];
 
+  // Function to toggle task completion
+  const toggleTaskCompletion = (stepIndex: number, taskIndex: number) => {
+    const taskId = `${stepIndex}-${taskIndex}`;
+    setCompletedTasks(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(taskId)) {
+        newSet.delete(taskId);
+      } else {
+        newSet.add(taskId);
+      }
+      return newSet;
+    });
+  };
+
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!isLoading && !user) {
@@ -437,18 +452,31 @@ export default function CourseDetails() {
                   <div className={styles.tasksSection}>
                     <h4 className={styles.contentTitle}>Tasks to Complete</h4>
                     <div className={styles.tasksList}>
-                      {currentStep.tasks.map((task, index) => (
-                        <div key={index} className={styles.taskItem}>
-                          <span className={styles.taskIcon}>
-                            {currentStep.status === 'completed' ? '✅' : 
-                             currentStep.status === 'current' && index === 0 ? '🔄' : '⏳'}
-                          </span>
-                          <div className={styles.taskInfo}>
-                            <span className={styles.taskTitle}>{task.title}</span>
-                            <span className={styles.taskDescription}>{task.description}</span>
-                    </div>
-                  </div>
-                      ))}
+                      {currentStep.tasks.map((task, index) => {
+                        const stepIndex = selectedRoadmapStep !== null ? selectedRoadmapStep : roadmapData.items.findIndex(item => item.status === 'current');
+                        const taskId = `${stepIndex}-${index}`;
+                        const isCompleted = completedTasks.has(taskId);
+                        
+                        return (
+                          <div key={index} className={`${styles.taskItem} ${isCompleted ? styles.taskCompleted : ''}`}>
+                            <button 
+                              className={styles.taskCheckbox}
+                              onClick={() => toggleTaskCompletion(stepIndex, index)}
+                              aria-label={isCompleted ? 'Mark as incomplete' : 'Mark as complete'}
+                            >
+                              {isCompleted ? '✅' : '⏳'}
+                            </button>
+                            <div className={styles.taskInfo}>
+                              <span className={`${styles.taskTitle} ${isCompleted ? styles.taskTitleCompleted : ''}`}>
+                                {task.title}
+                              </span>
+                              <span className={`${styles.taskDescription} ${isCompleted ? styles.taskDescriptionCompleted : ''}`}>
+                                {task.description}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                   

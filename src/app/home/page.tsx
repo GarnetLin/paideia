@@ -11,6 +11,42 @@ export default function Home() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
 
+  // Upcoming tasks from active roadmaps
+  const upcomingTasks = [
+    {
+      id: "1",
+      title: "Set up a React environment",
+      course: "JavaScript Fundamentals",
+      step: "Introduction to React",
+      icon: "⚛️",
+      priority: "high"
+    },
+    {
+      id: "2", 
+      title: "Implement state in a component",
+      course: "JavaScript Fundamentals",
+      step: "State and Lifecycle",
+      icon: "🔄",
+      priority: "medium"
+    },
+    {
+      id: "3",
+      title: "Create event handlers",
+      course: "JavaScript Fundamentals", 
+      step: "Handling Events",
+      icon: "🎯",
+      priority: "medium"
+    },
+    {
+      id: "4",
+      title: "Style components with CSS",
+      course: "JavaScript Fundamentals",
+      step: "Styling in React", 
+      icon: "🎨",
+      priority: "low"
+    }
+  ];
+
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!isLoading && !user) {
@@ -143,47 +179,22 @@ export default function Home() {
 
             {/* Right Column - Sidebar */}
             <div className={styles.rightColumn}>
-              {/* Upcoming Tests */}
+              {/* Upcoming Tasks */}
               <section className={styles.upcomingSection}>
-                <h3 className={styles.sidebarTitle}>Upcoming Tests</h3>
-                <div className={styles.testList}>
-                  <div className={styles.testItem}>
-                    <div className={styles.testIcon}>💻</div>
-                    <div className={styles.testInfo}>
-                      <span className={styles.testTitle}>Basic Computer</span>
-                      <span className={styles.testDate}>Class Test 5 - 15 May</span>
+                <h3 className={styles.sidebarTitle}>Upcoming Tasks</h3>
+                <div className={styles.taskList}>
+                  {upcomingTasks.map((task) => (
+                    <div key={task.id} className={`${styles.taskItem} ${styles[`priority${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}`]}`}>
+                      <div className={styles.taskIcon}>{task.icon}</div>
+                      <div className={styles.taskInfo}>
+                        <span className={styles.taskTitle}>{task.title}</span>
+                        <span className={styles.taskCourse}>{task.course}</span>
+                        <span className={styles.taskStep}>{task.step}</span>
+                      </div>
+                      <span className={styles.taskArrow}>→</span>
                     </div>
-                    <span className={styles.testArrow}>→</span>
-                  </div>
-                  
-                  <div className={styles.testItem}>
-                    <div className={styles.testIcon}>🎨</div>
-                    <div className={styles.testInfo}>
-                      <span className={styles.testTitle}>UIUX Design</span>
-                      <span className={styles.testDate}>Class Test 2 - 22 May</span>
-                    </div>
-                    <span className={styles.testArrow}>→</span>
-                  </div>
-                  
-                  <div className={styles.testItem}>
-                    <div className={styles.testIcon}>Aa</div>
-                    <div className={styles.testInfo}>
-                      <span className={styles.testTitle}>English Language</span>
-                      <span className={styles.testDate}>Class Test 1 - 24 May</span>
-                    </div>
-                    <span className={styles.testArrow}>→</span>
-                  </div>
-                  
-                  <div className={styles.testItem}>
-                    <div className={styles.testIcon}>⏰</div>
-                    <div className={styles.testInfo}>
-                      <span className={styles.testTitle}>Time Management</span>
-                      <span className={styles.testDate}>Class Test 3 - 29 May</span>
-                    </div>
-                    <span className={styles.testArrow}>→</span>
-                  </div>
+                  ))}
                 </div>
-                <button className={styles.seeAllButton}>See All Upcoming Tests</button>
               </section>
 
             

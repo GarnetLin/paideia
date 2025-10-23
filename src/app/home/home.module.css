@@ -533,23 +533,32 @@
   border: 1px solid #e5e7eb;
 }
 
-.testList {
+.taskList {
   margin-bottom: 1rem;
-}
-
-.testItem {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #f3f4f6;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.testItem:last-child {
+.taskItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 0.2s ease;
+  border-radius: 0.375rem;
+}
+
+.taskItem:last-child {
   border-bottom: none;
 }
 
-.testIcon {
+.taskItem:hover {
+  background: #f9fafb;
+}
+
+.taskIcon {
   width: 2rem;
   height: 2rem;
   background: #f3f4f6;
@@ -558,28 +567,54 @@
   align-items: center;
   justify-content: center;
   font-size: 0.875rem;
+  flex-shrink: 0;
 }
 
-.testInfo {
+.taskInfo {
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 0.5rem;
 }
 
-.testTitle {
+.taskTitle {
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   color: #111827;
+  line-height: 1.3;
 }
 
-.testDate {
+.taskCourse {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #3b82f6;
+}
+
+.taskStep {
   font-size: 0.75rem;
   color: #6b7280;
+  font-style: italic;
 }
 
-.testArrow {
+
+.taskArrow {
   color: #6b7280;
   font-size: 0.875rem;
+  align-self: flex-start;
+  margin-top: 0.25rem;
+}
+
+/* Priority styles */
+.priorityHigh {
+  border-left: 3px solid #ef4444;
+}
+
+.priorityMedium {
+  border-left: 3px solid #f59e0b;
+}
+
+.priorityLow {
+  border-left: 3px solid #10b981;
 }
 
 .seeAllButton {

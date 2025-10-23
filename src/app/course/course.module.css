@@ -924,10 +924,35 @@
   border-color: #cbd5e1;
 }
 
-.taskIcon {
+.taskItem.taskCompleted {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.taskCheckbox {
   font-size: 1rem;
   flex-shrink: 0;
   margin-top: 0.125rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
+
+.taskCheckbox:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.taskCheckbox:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
 }
 
 .taskInfo {
@@ -942,12 +967,24 @@
   font-weight: 600;
   color: #1e293b;
   line-height: 1.3;
+  transition: all 0.2s ease;
+}
+
+.taskTitleCompleted {
+  color: #059669;
+  text-decoration: line-through;
 }
 
 .taskDescription {
   font-size: 0.75rem;
   color: #64748b;
   line-height: 1.4;
+  transition: all 0.2s ease;
+}
+
+.taskDescriptionCompleted {
+  color: #86efac;
+  text-decoration: line-through;
 }
 
 /* Documentation Section */
