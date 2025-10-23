@@ -1,59 +1,64 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
+import Sidebar from "../../components/Sidebar";
 import styles from "./home.module.css";
-
-interface User {
-  id: string;
-  username: string;
-  email: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import { useAuth } from "../../hooks/useAuth";
 
 export default function Home() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("overview");
+  const { user, isLoading } = useAuth();
 
+  // Upcoming tasks from active roadmaps
+  const upcomingTasks = [
+    {
+      id: "1",
+      title: "Set up a React environment",
+      course: "JavaScript Fundamentals",
+      step: "Introduction to React",
+      icon: "⚛️",
+      priority: "high"
+    },
+    {
+      id: "2", 
+      title: "Implement state in a component",
+      course: "JavaScript Fundamentals",
+      step: "State and Lifecycle",
+      icon: "🔄",
+      priority: "medium"
+    },
+    {
+      id: "3",
+      title: "Create event handlers",
+      course: "JavaScript Fundamentals", 
+      step: "Handling Events",
+      icon: "🎯",
+      priority: "medium"
+    },
+    {
+      id: "4",
+      title: "Style components with CSS",
+      course: "JavaScript Fundamentals",
+      step: "Styling in React", 
+      icon: "🎨",
+      priority: "low"
+    }
+  ];
+
+  // Redirect to login if not authenticated
   useEffect(() => {
-    // Check if user is authenticated
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
-
-    if (!token || !userData) {
+    if (!isLoading && !user) {
       router.push('/');
-      return;
     }
-
-    try {
-      const parsedUser = JSON.parse(userData);
-      setUser(parsedUser);
-    } catch (error) {
-      console.error('Error parsing user data:', error);
-      router.push('/');
-      return;
-    }
-
-    setIsLoading(false);
-  }, [router]);
-
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    router.push('/');
-  };
+  }, [isLoading, user, router]);
 
   if (isLoading) {
     return (
       <div className={styles.page}>
         <div className={styles.loading}>
           <div className={styles.spinner}></div>
-          <p>Loading...</p>
         </div>
       </div>
     );
@@ -65,6 +70,9 @@ export default function Home() {
 
   return (
     <div className={styles.page}>
+      {/* Sidebar */}
+      <Sidebar activeTab="overview" />
+      
       {/* Main Content */}
       <div className={styles.mainContent}>
         {/* Header */}
@@ -126,8 +134,6 @@ export default function Home() {
                   <div className={styles.tableHeader}>
                     <span>Course Title</span>
                     <span>Lessons Completed</span>
-                    <span>Duration</span>
-                    <span>Instructor</span>
                   </div>
                   
                   <div className={styles.tableRow}>
@@ -136,11 +142,7 @@ export default function Home() {
                       <span className={styles.courseTitle}>UX Design Certificate</span>
                     </div>
                     <span className={styles.progress}>18/40 (48%)</span>
-                    <span className={styles.duration}>24h 13m 28s</span>
-                    <div className={styles.instructor}>
-                      <div className={styles.instructorAvatar}>S</div>
-                      <span>Sloan</span>
-                    </div>
+                 
                   </div>
                   
                   <div className={styles.tableRow}>
@@ -149,18 +151,13 @@ export default function Home() {
                       <span className={styles.courseTitle}>SEO Experts from Zero</span>
                     </div>
                     <span className={styles.progress}>21/23 (97%)</span>
-                    <span className={styles.duration}>10h 0m 0s</span>
-                    <div className={styles.instructor}>
-                      <div className={styles.instructorAvatar}>M</div>
-                      <span>Mckinney</span>
-                    </div>
+                   
                   </div>
                   
                   <div 
                     className={styles.tableRow}
                     onClick={() => {
                       console.log('Attempting to navigate to course page');
-                      alert('Click detected! Navigating...');
                       router.push('/course');
                     }}
                   >
@@ -169,11 +166,7 @@ export default function Home() {
                       <span className={styles.courseTitle}>JavaScript Fundamentals</span>
                     </div>
                     <span className={styles.progress}>151/3721 (4%)</span>
-                    <span className={styles.duration}>24h 13m 28s</span>
-                    <div className={styles.instructor}>
-                      <div className={styles.instructorAvatar}>J</div>
-                      <span>Johnson</span>
-                    </div>
+                  
                   </div>
                 </div>
               </section>
@@ -185,47 +178,22 @@ export default function Home() {
 
             {/* Right Column - Sidebar */}
             <div className={styles.rightColumn}>
-              {/* Upcoming Tests */}
+              {/* Upcoming Tasks */}
               <section className={styles.upcomingSection}>
-                <h3 className={styles.sidebarTitle}>Upcoming Tests</h3>
-                <div className={styles.testList}>
-                  <div className={styles.testItem}>
-                    <div className={styles.testIcon}>💻</div>
-                    <div className={styles.testInfo}>
-                      <span className={styles.testTitle}>Basic Computer</span>
-                      <span className={styles.testDate}>Class Test 5 - 15 May</span>
+                <h3 className={styles.sidebarTitle}>Upcoming Tasks</h3>
+                <div className={styles.taskList}>
+                  {upcomingTasks.map((task) => (
+                    <div key={task.id} className={`${styles.taskItem} ${styles[`priority${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}`]}`}>
+                      <div className={styles.taskIcon}>{task.icon}</div>
+                      <div className={styles.taskInfo}>
+                        <span className={styles.taskTitle}>{task.title}</span>
+                        <span className={styles.taskCourse}>{task.course}</span>
+                        <span className={styles.taskStep}>{task.step}</span>
+                      </div>
+                      <span className={styles.taskArrow}>→</span>
                     </div>
-                    <span className={styles.testArrow}>→</span>
-                  </div>
-                  
-                  <div className={styles.testItem}>
-                    <div className={styles.testIcon}>🎨</div>
-                    <div className={styles.testInfo}>
-                      <span className={styles.testTitle}>UIUX Design</span>
-                      <span className={styles.testDate}>Class Test 2 - 22 May</span>
-                    </div>
-                    <span className={styles.testArrow}>→</span>
-                  </div>
-                  
-                  <div className={styles.testItem}>
-                    <div className={styles.testIcon}>Aa</div>
-                    <div className={styles.testInfo}>
-                      <span className={styles.testTitle}>English Language</span>
-                      <span className={styles.testDate}>Class Test 1 - 24 May</span>
-                    </div>
-                    <span className={styles.testArrow}>→</span>
-                  </div>
-                  
-                  <div className={styles.testItem}>
-                    <div className={styles.testIcon}>⏰</div>
-                    <div className={styles.testInfo}>
-                      <span className={styles.testTitle}>Time Management</span>
-                      <span className={styles.testDate}>Class Test 3 - 29 May</span>
-                    </div>
-                    <span className={styles.testArrow}>→</span>
-                  </div>
+                  ))}
                 </div>
-                <button className={styles.seeAllButton}>See All Upcoming Tests</button>
               </section>
 
             

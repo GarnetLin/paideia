@@ -12,6 +12,13 @@
   justify-content: center;
   min-height: 100vh;
   gap: 1rem;
+  color: #111827;
+  background-color: #f8fafc;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
 }
 
 .spinner {
@@ -161,6 +168,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  margin-left: 280px;
 }
 
 .header {
@@ -450,30 +458,6 @@
   color: #6b7280;
 }
 
-.duration {
-  font-size: 0.875rem;
-  color: #6b7280;
-}
-
-.instructor {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.instructorAvatar {
-  width: 1.5rem;
-  height: 1.5rem;
-  background: #1e40af;
-  color: #fff;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 /* Recommended Courses */
 .recommendedHeader {
   display: flex;
@@ -556,23 +540,32 @@
   border: 1px solid #e5e7eb;
 }
 
-.testList {
+.taskList {
   margin-bottom: 1rem;
-}
-
-.testItem {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #f3f4f6;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.testItem:last-child {
+.taskItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 0.2s ease;
+  border-radius: 0.375rem;
+}
+
+.taskItem:last-child {
   border-bottom: none;
 }
 
-.testIcon {
+.taskItem:hover {
+  background: #f9fafb;
+}
+
+.taskIcon {
   width: 2rem;
   height: 2rem;
   background: #f3f4f6;
@@ -581,28 +574,54 @@
   align-items: center;
   justify-content: center;
   font-size: 0.875rem;
+  flex-shrink: 0;
 }
 
-.testInfo {
+.taskInfo {
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 0.5rem;
 }
 
-.testTitle {
+.taskTitle {
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   color: #111827;
+  line-height: 1.3;
 }
 
-.testDate {
+.taskCourse {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #3b82f6;
+}
+
+.taskStep {
   font-size: 0.75rem;
   color: #6b7280;
+  font-style: italic;
 }
 
-.testArrow {
+
+.taskArrow {
   color: #6b7280;
   font-size: 0.875rem;
+  align-self: flex-start;
+  margin-top: 0.25rem;
+}
+
+/* Priority styles */
+.priorityHigh {
+  border-left: 3px solid #ef4444;
+}
+
+.priorityMedium {
+  border-left: 3px solid #f59e0b;
+}
+
+.priorityLow {
+  border-left: 3px solid #10b981;
 }
 
 .seeAllButton {
@@ -710,6 +729,10 @@
 }
 
 @media (max-width: 768px) {
+  .page {
+    flex-direction: column;
+  }
+  
   .sidebar {
     width: 100%;
     position: relative;

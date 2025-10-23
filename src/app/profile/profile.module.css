@@ -13,6 +13,13 @@
   justify-content: center;
   min-height: 100vh;
   gap: 1rem;
+  color: #111827;
+  background-color: #f8fafc;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
 }
 
 .spinner {

@@ -5,74 +5,298 @@ import { useRouter } from "next/navigation";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import styles from "./course.module.css";
+import { useAuth } from "../../hooks/useAuth";
 
-interface User {
-  id: string;
-  username: string;
-  email: string;
-  createdAt: string;
-  updatedAt: string;
-}
 
 interface CourseProgress {
   solved: number;
   total: number;
-  attempting: number;
-  easy: { solved: number; total: number };
-  medium: { solved: number; total: number };
-  hard: { solved: number; total: number };
+  documentation: { solved: number; total: number };
+  resources: { solved: number; total: number };
 }
 
 export default function CourseDetails() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("overview");
-  const [courseProgress, setCourseProgress] = useState<CourseProgress>({
-    solved: 151,
-    total: 3721,
-    attempting: 3,
-    easy: { solved: 59, total: 908 },
-    medium: { solved: 87, total: 1936 },
-    hard: { solved: 5, total: 877 }
+  const { user, isLoading } = useAuth();
+  const [courseProgress] = useState<CourseProgress>({
+    solved: 150,
+    total: 335,
+    documentation: { solved: 60, total: 135 },
+    resources: { solved: 90, total: 200 }
   });
 
+  const [selectedRoadmapStep, setSelectedRoadmapStep] = useState<number | null>(null);
+  const [completedTasks, setCompletedTasks] = useState<Set<string>>(new Set());
+
+  // Backend response data structure
+  const roadmapData = {
+    title: "React Development Roadmap",
+    description: "A comprehensive learning path for mastering React Development, focusing on building dynamic web applications with hands-on tasks, relevant documentation, and useful resources.",
+    items: [
+      {
+        title: "Introduction to React",
+        description: "Learn the basics of React, including components, JSX, and props.",
+        order: 1,
+        status: 'completed',
+        icon: '⚛️',
+        tasks: [
+          {
+            title: "Set up a React environment",
+            description: "Install Node.js and create a new React app using Create React App."
+          },
+          {
+            title: "Create your first component",
+            description: "Build a simple functional component that displays a welcome message."
+          }
+        ],
+        documentation: [
+          {
+            title: "React Official Documentation",
+            link: "https://reactjs.org/docs/getting-started.html"
+          }
+        ],
+        resources: [
+          {
+            title: "FreeCodeCamp React Course",
+            link: "https://www.freecodecamp.org/learn/front-end-libraries/react/"
+          }
+        ]
+      },
+      {
+        title: "State and Lifecycle",
+        description: "Understand state management and component lifecycle methods in React.",
+        order: 2,
+        status: 'completed',
+        icon: '🔄',
+        tasks: [
+          {
+            title: "Implement state in a component",
+            description: "Create a component that uses state to manage user input."
+          },
+          {
+            title: "Use lifecycle methods",
+            description: "Implement componentDidMount to fetch data when the component mounts."
+          }
+        ],
+        documentation: [
+          {
+            title: "State and Lifecycle",
+            link: "https://reactjs.org/docs/state-and-lifecycle.html"
+          }
+        ],
+        resources: [
+          {
+            title: "React State Management Guide",
+            link: "https://reactjs.org/docs/hooks-state.html"
+          }
+        ]
+      },
+      {
+        title: "Handling Events",
+        description: "Learn how to handle events in React components.",
+        order: 3,
+        status: 'current',
+        icon: '🎯',
+        tasks: [
+          {
+            title: "Create event handlers",
+            description: "Implement button click handlers that update component state."
+          },
+          {
+            title: "Form handling",
+            description: "Build a form with controlled components and handle form submissions."
+          }
+        ],
+        documentation: [
+          {
+            title: "Handling Events",
+            link: "https://reactjs.org/docs/handling-events.html"
+          }
+        ],
+        resources: [
+          {
+            title: "React Forms Tutorial",
+            link: "https://reactjs.org/docs/forms.html"
+          }
+        ]
+      },
+      {
+        title: "Styling in React",
+        description: "Explore various methods for styling React components.",
+        order: 4,
+        status: 'upcoming',
+        icon: '🎨',
+        tasks: [
+          {
+            title: "Style components with CSS",
+            description: "Apply CSS styles to your React components."
+          },
+          {
+            title: "Use styled-components",
+            description: "Integrate styled-components into your project for dynamic styling."
+          }
+        ],
+        documentation: [
+          {
+            title: "CSS in React",
+            link: "https://reactjs.org/docs/faq-styling.html"
+          }
+        ],
+        resources: [
+          {
+            title: "Styled-Components Documentation",
+            link: "https://styled-components.com/docs"
+          }
+        ]
+      },
+      {
+        title: "Routing with React Router",
+        description: "Implement client-side routing using React Router.",
+        order: 5,
+        status: 'upcoming',
+        icon: '🛣️',
+        tasks: [
+          {
+            title: "Set up React Router",
+            description: "Install React Router and set up basic routes."
+          },
+          {
+            title: "Create nested routes",
+            description: "Implement nested routes for a multi-page application."
+          }
+        ],
+        documentation: [
+          {
+            title: "React Router Documentation",
+            link: "https://reactrouter.com/docs/en/v6/getting-started/overview"
+          }
+        ],
+        resources: [
+          {
+            title: "React Router Tutorial",
+            link: "https://reactrouter.com/en/main/start/overview"
+          }
+        ]
+      },
+      {
+        title: "State Management with Redux",
+        description: "Learn about state management using Redux in React applications.",
+        order: 6,
+        status: 'upcoming',
+        icon: '🏪',
+        tasks: [
+          {
+            title: "Set up Redux in your app",
+            description: "Integrate Redux into your React application."
+          },
+          {
+            title: "Create actions and reducers",
+            description: "Build actions and reducers to manage application state."
+          }
+        ],
+        documentation: [
+          {
+            title: "Redux Documentation",
+            link: "https://redux.js.org/introduction/getting-started"
+          }
+        ],
+        resources: [
+          {
+            title: "Redux Essentials Tutorial",
+            link: "https://redux.js.org/tutorials/essentials/part-1-overview-concepts"
+          }
+        ]
+      },
+      {
+        title: "Building and Deploying React Applications",
+        description: "Learn how to build and deploy React applications for production.",
+        order: 7,
+        status: 'upcoming',
+        icon: '🚀',
+        tasks: [
+          {
+            title: "Build your application",
+            description: "Use npm to build your React application for production."
+          },
+          {
+            title: "Deploy to a hosting service",
+            description: "Deploy your application to services like Vercel or Netlify."
+          }
+        ],
+        documentation: [
+          {
+            title: "Deployment Documentation",
+            link: "https://create-react-app.dev/docs/deployment/"
+          }
+        ],
+        resources: [
+          {
+            title: "Deploying a React App",
+            link: "https://www.digitalocean.com/community/tutorials/how-to-deploy-a-react-application-to-netlify"
+          }
+        ]
+      },
+      {
+        title: "Advanced Topics in React",
+        description: "Explore advanced React concepts such as hooks, context API, and performance optimization.",
+        order: 8,
+        status: 'upcoming',
+        icon: '⚡',
+        tasks: [
+          {
+            title: "Implement custom hooks",
+            description: "Create and use custom hooks for stateful logic."
+          },
+          {
+            title: "Use Context API",
+            description: "Manage global state using the Context API."
+          }
+        ],
+        documentation: [
+          {
+            title: "Hooks Documentation",
+            link: "https://reactjs.org/docs/hooks-intro.html"
+          }
+        ],
+        resources: [
+          {
+            title: "React Performance Optimization",
+            link: "https://reactjs.org/docs/optimizing-performance.html"
+          }
+        ]
+      }
+    ]
+  };
+
+  const currentStep = selectedRoadmapStep !== null ? roadmapData.items[selectedRoadmapStep] : roadmapData.items.find(item => item.status === 'current') || roadmapData.items[0];
+
+  // Function to toggle task completion
+  const toggleTaskCompletion = (stepIndex: number, taskIndex: number) => {
+    const taskId = `${stepIndex}-${taskIndex}`;
+    setCompletedTasks(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(taskId)) {
+        newSet.delete(taskId);
+      } else {
+        newSet.add(taskId);
+      }
+      return newSet;
+    });
+  };
+
+  // Redirect to login if not authenticated
   useEffect(() => {
-    // Check if user is authenticated
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
-
-    if (!token || !userData) {
+    if (!isLoading && !user) {
       router.push('/');
-      return;
     }
+  }, [isLoading, user, router]);
 
-    try {
-      const parsedUser = JSON.parse(userData);
-      setUser(parsedUser);
-    } catch (error) {
-      console.error('Error parsing user data:', error);
-      router.push('/');
-      return;
-    }
-
-    setIsLoading(false);
-  }, [router]);
-
-  const calculateProgress = () => {
-    return (courseProgress.solved / courseProgress.total) * 100;
-  };
-
-  const calculateDifficultyProgress = (solved: number, total: number) => {
-    return (solved / total) * 100;
-  };
 
   if (isLoading) {
     return (
       <div className={styles.page}>
         <div className={styles.loading}>
           <div className={styles.spinner}></div>
-          <p>Loading...</p>
         </div>
       </div>
     );
@@ -86,393 +310,210 @@ export default function CourseDetails() {
     <div className={styles.page}>
       {/* Sidebar */}
       <Sidebar activeTab="courses" />
-        <div className={styles.sidebarContent}>
-          {/* Branding */}
-          <div className={styles.branding}>
-            <div className={styles.brandIcon}>📚</div>
-            <h1 className={styles.brandName}>Paideia</h1>
-          </div>
-
-          {/* Navigation */}
-          <nav className={styles.navigation}>
-            <button 
-              className={`${styles.navItem} ${activeTab === 'overview' ? styles.activeNavItem : ''}`}
-              onClick={() => router.push('/home')}
-            >
-              <span className={styles.navIcon}>📊</span>
-              Overview
-            </button>
-           
-            <button 
-              className={`${styles.navItem} ${activeTab === 'courses' ? styles.activeNavItem : ''}`}
-              onClick={() => setActiveTab('courses')}
-            >
-              <span className={styles.navIcon}>📚</span>
-              Courses
-            </button>
-         
-            <button 
-              className={`${styles.navItem} ${activeTab === 'instructors' ? styles.activeNavItem : ''}`}
-              onClick={() => setActiveTab('instructors')}
-            >
-              <span className={styles.navIcon}>👥</span>
-              Instructors
-            </button>
-            <button 
-              className={`${styles.navItem} ${activeTab === 'reports' ? styles.activeNavItem : ''}`}
-              onClick={() => setActiveTab('reports')}
-            >
-              <span className={styles.navIcon}>📈</span>
-              Reports
-            </button>
-            <button 
-              className={`${styles.navItem} ${activeTab === 'profile' ? styles.activeNavItem : ''}`}
-              onClick={() => router.push('/profile')}
-            >
-              <span className={styles.navIcon}>👤</span>
-              Profile
-            </button>
-          </nav>
-
-          {/* Premium Section */}
-          <div className={styles.premiumSection}>
-            <div className={styles.premiumCard}>
-              <h3 className={styles.premiumTitle}>Go premium</h3>
-              <p className={styles.premiumDescription}>
-                Explore 500+ courses with lifetime membership
-              </p>
-              <button className={styles.premiumButton}>Get Access</button>
-              <div className={styles.premiumIllustration}>
-                <div className={styles.premiumIcon}>🎓</div>
-              </div>
-            </div>
-          </div>
-        </div>
 
       {/* Main Content */}
       <div className={styles.mainContent}>
         {/* Header */}
-        <header className={styles.header}>
-          <div className={styles.headerLeft}>
-            <div className={styles.breadcrumb}>
-              <button onClick={() => router.push('/home')} className={styles.breadcrumbLink}>
-                Courses
-              </button>
-              <span className={styles.breadcrumbSeparator}>›</span>
-              <span className={styles.breadcrumbCurrent}>JavaScript Fundamentals</span>
-            </div>
-            <h2 className={styles.pageTitle}>JavaScript Fundamentals</h2>
-          </div>
-          
-          <div className={styles.headerRight}>
-         
-            
-            <div className={styles.userProfile}>
-              <div className={styles.profilePicture}>
-                <span className={styles.profileInitial}>{user.username.charAt(0).toUpperCase()}</span>
-              </div>
-              <div className={styles.profileInfo}>
-                <span className={styles.profileName}>{user.username}</span>
-                <span className={styles.profileId}>#{user.id.slice(-5)}</span>
-              </div>
-              <span className={styles.dropdownIcon}>▼</span>
-            </div>
-          </div>
-        </header>
+        <Header 
+          title="JavaScript Fundamentals" 
+          user={user}
+          breadcrumb={[
+            { label: "Courses", href: "/home" },
+            { label: "JavaScript Fundamentals" }
+          ]}
+        />
 
         {/* Content Area */}
         <main className={styles.content}>
           <div className={styles.contentGrid}>
-            {/* Left Column - Progress Tracker */}
+            {/* Left Column - Course Progress */}
             <div className={styles.leftColumn}>
-              {/* Progress Overview */}
-              <section className={styles.progressSection}>
-                <div className={styles.progressContainer}>
-                  <div className={styles.progressCircle}>
-                    <svg className={styles.progressSvg} viewBox="0 0 200 200">
-                      {/* Background circle */}
-                      <circle
-                        cx="100"
-                        cy="100"
-                        r="90"
+       
+
+              {/* Resources & Progress Overview */}
+              <section className={styles.resourcesSection}>
+                <h3 className={styles.sectionTitle}>Resources & Progress</h3>
+                <div className={styles.resourcesContainer}>
+                  {/* Main Progress Card */}
+            
+
+                  {/* Progress Breakdown Cards */}
+                  <div className={styles.difficultyBreakdown}>
+                    <div className={`${styles.difficultyCard} ${styles.documentationCard}`}>
+                      <div className={styles.difficultyLabel}>Documentation</div>
+                      <div className={styles.difficultyNumbers}>{courseProgress.documentation.solved}/{courseProgress.documentation.total}</div>
+                    </div>
+                    
+                    <div className={`${styles.difficultyCard} ${styles.resourcesCard}`}>
+                      <div className={styles.difficultyLabel}>Resources</div>
+                      <div className={styles.difficultyNumbers}>{courseProgress.resources.solved}/{courseProgress.resources.total}</div>
+                    </div>
+                  </div>
+
+                  <div className={styles.mainProgressCard}>
+                    <div className={styles.progressVisual}>
+                      <div className={styles.circularProgress}>
+                        <svg className={styles.progressRing} viewBox="0 0 280 280">
+                          {/* Background semicircle */}
+                          <path
+                            d="M 28 140 A 112 112 0 0 1 252 140"
                         fill="none"
-                        stroke="#374151"
+                            stroke="#9ca3af"
                         strokeWidth="20"
-                      />
-                      {/* Solved progress */}
-                      <circle
-                        cx="100"
-                        cy="100"
-                        r="90"
+                            strokeLinecap="round"
+                          />
+                          {/* Documentation progress (teal) */}
+                          <path
+                            d="M 28 140 A 112 112 0 0 1 252 140"
                         fill="none"
-                        stroke="#10b981"
+                            stroke="#14b8a6"
                         strokeWidth="20"
-                        strokeDasharray={`${(courseProgress.solved / courseProgress.total) * 565.48} 565.48`}
-                        strokeDashoffset="141.37"
-                        transform="rotate(-90 100 100)"
-                        className={styles.progressSolved}
-                      />
-                      {/* Attempting progress */}
-                      <circle
-                        cx="100"
-                        cy="100"
-                        r="90"
+                            strokeLinecap="round"
+                            strokeDasharray={`${(courseProgress.documentation.solved / courseProgress.documentation.total) * 351.86} 351.86`}
+                            strokeDashoffset="0"
+                            className={styles.documentationProgress}
+                          />
+                          {/* Resources progress (yellow) */}
+                          <path
+                            d="M 28 140 A 112 112 0 0 1 252 140"
                         fill="none"
-                        stroke="#06b6d4"
+                            stroke="#f59e0b"
                         strokeWidth="20"
-                        strokeDasharray={`${(courseProgress.attempting / courseProgress.total) * 565.48} 565.48`}
-                        strokeDashoffset={`${141.37 - (courseProgress.solved / courseProgress.total) * 565.48}`}
-                        transform="rotate(-90 100 100)"
-                        className={styles.progressAttempting}
+                            strokeLinecap="round"
+                            strokeDasharray={`${(courseProgress.resources.solved / courseProgress.resources.total) * 351.86} 351.86`}
+                            strokeDashoffset={`${-((courseProgress.documentation.solved / courseProgress.documentation.total) * 351.86)}`}
+                            className={styles.resourcesProgress}
                       />
                     </svg>
                     
                     <div className={styles.progressCenter}>
-                      <div className={styles.progressNumbers}>
-                        <span className={styles.progressSolvedNumber}>{courseProgress.solved}</span>
-                        <span className={styles.progressTotal}>/{courseProgress.total}</span>
+                          <div className={styles.mainProgressNumber}>{courseProgress.solved}</div>
+                          <div className={styles.mainProgressTotal}>/{courseProgress.total}</div>
+                          <div className={styles.progressStatus}>
+                            <span className={styles.solvedStatus}>Completed</span>
+                          </div>
                       </div>
-                      <div className={styles.progressStatus}>
-                        <span className={styles.statusSolved}>✅ Solved</span>
-                        <span className={styles.statusAttempting}>{courseProgress.attempting} Attempting</span>
                       </div>
                     </div>
                   </div>
                 </div>
               </section>
 
-              {/* Difficulty Breakdown */}
-              <section className={styles.difficultySection}>
-                <h3 className={styles.sectionTitle}>Difficulty Breakdown</h3>
-                <div className={styles.difficultyCards}>
-                  <div className={`${styles.difficultyCard} ${styles.easyCard}`}>
-                    <div className={styles.difficultyHeader}>
-                      <span className={styles.difficultyLabel}>Easy</span>
-                      <div className={styles.difficultyProgress}>
-                        <div 
-                          className={styles.difficultyProgressBar}
-                          style={{ width: `${calculateDifficultyProgress(courseProgress.easy.solved, courseProgress.easy.total)}%` }}
-                        ></div>
+              {/* Learning Roadmap */}
+              <section className={styles.roadmapSection}>
+                <h3 className={styles.sectionTitle}>Learning Roadmap</h3>
+                <div className={styles.roadmapTimeline}>
+                  {roadmapData.items.map((step, index) => (
+                    <div 
+                      key={step.order}
+                      className={`${styles.roadmapItem} ${styles[step.status]} ${selectedRoadmapStep === index ? styles.selected : ''}`}
+                      onClick={() => setSelectedRoadmapStep(selectedRoadmapStep === index ? null : index)}
+                    >
+                      <div className={styles.roadmapDot}></div>
+                      <div className={styles.roadmapContent}>
+                        <span className={styles.roadmapTitle}>{step.title}</span>
+                        <span className={styles.roadmapDescription}>{step.description}</span>
+                        <span className={styles.roadmapStatus}>
+                          {step.status === 'completed' ? 'Completed' : 
+                           step.status === 'current' ? 'In Progress' : 'Upcoming'}
+                        </span>
                       </div>
                     </div>
-                    <div className={styles.difficultyNumbers}>
-                      {courseProgress.easy.solved}/{courseProgress.easy.total}
+                  ))}
                     </div>
-                  </div>
-                  
-                  <div className={`${styles.difficultyCard} ${styles.mediumCard}`}>
-                    <div className={styles.difficultyHeader}>
-                      <span className={styles.difficultyLabel}>Med.</span>
-                      <div className={styles.difficultyProgress}>
-                        <div 
-                          className={styles.difficultyProgressBar}
-                          style={{ width: `${calculateDifficultyProgress(courseProgress.medium.solved, courseProgress.medium.total)}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                    <div className={styles.difficultyNumbers}>
-                      {courseProgress.medium.solved}/{courseProgress.medium.total}
-                    </div>
-                  </div>
-                  
-                  <div className={`${styles.difficultyCard} ${styles.hardCard}`}>
-                    <div className={styles.difficultyHeader}>
-                      <span className={styles.difficultyLabel}>Hard</span>
-                      <div className={styles.difficultyProgress}>
-                        <div 
-                          className={styles.difficultyProgressBar}
-                          style={{ width: `${calculateDifficultyProgress(courseProgress.hard.solved, courseProgress.hard.total)}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                    <div className={styles.difficultyNumbers}>
-                      {courseProgress.hard.solved}/{courseProgress.hard.total}
-                    </div>
-                  </div>
-                </div>
               </section>
 
-              {/* Course Stats */}
-              <section className={styles.statsSection}>
-                <h3 className={styles.sectionTitle}>Course Statistics</h3>
-                <div className={styles.statsGrid}>
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>⏱️</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>24h</span>
-                      <span className={styles.statLabel}>Time Spent</span>
-                    </div>
                   </div>
                   
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>🔥</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>7</span>
-                      <span className={styles.statLabel}>Day Streak</span>
-                    </div>
-                  </div>
-                  
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>🏆</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>3</span>
-                      <span className={styles.statLabel}>Badges</span>
-                    </div>
-                  </div>
-                  
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>📈</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>85%</span>
-                      <span className={styles.statLabel}>Accuracy</span>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            {/* Right Column - Course Content */}
+            {/* Right Column - Current Learning Step */}
             <div className={styles.rightColumn}>
-              {/* Course Navigation */}
-              <section className={styles.courseNavSection}>
-                <div className={styles.courseNavTabs}>
-                  <button className={`${styles.navTab} ${styles.activeNavTab}`}>
-                    Overview
-                  </button>
-                  <button className={styles.navTab}>
-                    Documentation
-                  </button>
-                  <button className={styles.navTab}>
-                    Roadmap
-                  </button>
-                  <button className={styles.navTab}>
-                    Discussions
-                  </button>
-                </div>
-              </section>
-
-              {/* Documentation Section */}
-              <section className={styles.documentationSection}>
-                <h3 className={styles.sidebarTitle}>Documentation</h3>
+              <section className={styles.currentStepSection}>
+                <div className={styles.stepHeader}>
+                  <div className={styles.stepIcon}>{currentStep.icon}</div>
+                  <div className={styles.stepInfo}>
+                    <h3 className={styles.stepTitle}>{currentStep.title}</h3>
+                    <p className={styles.stepDescription}>{currentStep.description}</p>
+                    <div className={styles.stepProgress}>
+                      <div className={styles.progressBar}>
+                        <div 
+                          className={styles.progressFill}
+                          style={{ width: `${(currentStep.tasks.length / currentStep.tasks.length) * 100}%` }}
+                        ></div>
+                      </div>
+                      <span className={styles.progressText}>
+                        {currentStep.tasks.length} tasks
+                      </span>
+                    </div>
+                    </div>
+                  </div>
+                  
+                <div className={styles.stepContent}>
+                  <div className={styles.tasksSection}>
+                    <h4 className={styles.contentTitle}>Tasks to Complete</h4>
+                    <div className={styles.tasksList}>
+                      {currentStep.tasks.map((task, index) => {
+                        const stepIndex = selectedRoadmapStep !== null ? selectedRoadmapStep : roadmapData.items.findIndex(item => item.status === 'current');
+                        const taskId = `${stepIndex}-${index}`;
+                        const isCompleted = completedTasks.has(taskId);
+                        
+                        return (
+                          <div key={index} className={`${styles.taskItem} ${isCompleted ? styles.taskCompleted : ''}`}>
+                            <button 
+                              className={styles.taskCheckbox}
+                              onClick={() => toggleTaskCompletion(stepIndex, index)}
+                              aria-label={isCompleted ? 'Mark as incomplete' : 'Mark as complete'}
+                            >
+                              {isCompleted ? '✅' : '⏳'}
+                            </button>
+                            <div className={styles.taskInfo}>
+                              <span className={`${styles.taskTitle} ${isCompleted ? styles.taskTitleCompleted : ''}`}>
+                                {task.title}
+                              </span>
+                              <span className={`${styles.taskDescription} ${isCompleted ? styles.taskDescriptionCompleted : ''}`}>
+                                {task.description}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  
+                  <div className={styles.documentationSection}>
+                    <h4 className={styles.contentTitle}>Documentation</h4>
                 <div className={styles.docList}>
-                  <div className={styles.docItem}>
+                      {currentStep.documentation.map((doc, index) => (
+                        <div key={index} className={styles.docItem}>
                     <div className={styles.docIcon}>📖</div>
                     <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Getting Started</span>
-                      <span className={styles.docDescription}>Introduction to JavaScript basics</span>
-                    </div>
-                    <span className={styles.docStatus}>✅</span>
-                  </div>
-                  
-                  <div className={styles.docItem}>
-                    <div className={styles.docIcon}>🔧</div>
-                    <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Variables & Data Types</span>
-                      <span className={styles.docDescription}>Understanding JS data structures</span>
-                    </div>
-                    <span className={styles.docStatus}>✅</span>
-                  </div>
-                  
-                  <div className={styles.docItem}>
-                    <div className={styles.docIcon}>⚡</div>
-                    <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Functions</span>
-                      <span className={styles.docDescription}>Creating and using functions</span>
-                    </div>
-                    <span className={styles.docStatus}>🔄</span>
-                  </div>
-                  
-                  <div className={styles.docItem}>
-                    <div className={styles.docIcon}>🔄</div>
-                    <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Loops & Control Flow</span>
-                      <span className={styles.docDescription}>Conditional statements and loops</span>
-                    </div>
-                    <span className={styles.docStatus}>⏳</span>
-                  </div>
-                  
-                  <div className={styles.docItem}>
-                    <div className={styles.docIcon}>🏗️</div>
-                    <div className={styles.docInfo}>
-                      <span className={styles.docTitle}>Objects & Arrays</span>
-                      <span className={styles.docDescription}>Working with complex data</span>
-                    </div>
-                    <span className={styles.docStatus}>⏳</span>
+                            <span className={styles.docTitle}>{doc.title}</span>
+                            <a href={doc.link} target="_blank" rel="noopener noreferrer" className={styles.docLink}>
+                              View Documentation →
+                            </a>
                   </div>
                 </div>
-              </section>
-
-              {/* Roadmap Section */}
-              <section className={styles.roadmapSection}>
-                <h3 className={styles.sidebarTitle}>Learning Roadmap</h3>
-                <div className={styles.roadmapTimeline}>
-                  <div className={`${styles.roadmapItem} ${styles.completed}`}>
-                    <div className={styles.roadmapDot}></div>
-                    <div className={styles.roadmapContent}>
-                      <span className={styles.roadmapTitle}>JavaScript Basics</span>
-                      <span className={styles.roadmapDescription}>Variables, functions, and syntax</span>
-                      <span className={styles.roadmapStatus}>Completed</span>
+                      ))}
                     </div>
                   </div>
                   
-                  <div className={`${styles.roadmapItem} ${styles.current}`}>
-                    <div className={styles.roadmapDot}></div>
-                    <div className={styles.roadmapContent}>
-                      <span className={styles.roadmapTitle}>DOM Manipulation</span>
-                      <span className={styles.roadmapDescription}>Working with HTML elements</span>
-                      <span className={styles.roadmapStatus}>In Progress</span>
+                  <div className={styles.resourcesSection}>
+                    <h4 className={styles.contentTitle}>Additional Resources</h4>
+                    <div className={styles.resourcesList}>
+                      {currentStep.resources.map((resource, index) => (
+                        <div key={index} className={styles.resourceItem}>
+                          <div className={styles.resourceIcon}>🔗</div>
+                          <div className={styles.resourceInfo}>
+                            <span className={styles.resourceTitle}>{resource.title}</span>
+                            <a href={resource.link} target="_blank" rel="noopener noreferrer" className={styles.resourceLink}>
+                              Visit Resource →
+                            </a>
+                    </div>
+                  </div>
+                      ))}
                     </div>
                   </div>
                   
-                  <div className={`${styles.roadmapItem} ${styles.upcoming}`}>
-                    <div className={styles.roadmapDot}></div>
-                    <div className={styles.roadmapContent}>
-                      <span className={styles.roadmapTitle}>Async Programming</span>
-                      <span className={styles.roadmapDescription}>Promises, async/await</span>
-                      <span className={styles.roadmapStatus}>Upcoming</span>
-                    </div>
-                  </div>
-                  
-                  <div className={`${styles.roadmapItem} ${styles.upcoming}`}>
-                    <div className={styles.roadmapDot}></div>
-                    <div className={styles.roadmapContent}>
-                      <span className={styles.roadmapTitle}>ES6+ Features</span>
-                      <span className={styles.roadmapDescription}>Modern JavaScript syntax</span>
-                      <span className={styles.roadmapStatus}>Upcoming</span>
-                    </div>
-                  </div>
-                  
-                  <div className={`${styles.roadmapItem} ${styles.upcoming}`}>
-                    <div className={styles.roadmapDot}></div>
-                    <div className={styles.roadmapContent}>
-                      <span className={styles.roadmapTitle}>Project Building</span>
-                      <span className={styles.roadmapDescription}>Real-world applications</span>
-                      <span className={styles.roadmapStatus}>Upcoming</span>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              {/* Quick Actions */}
-              <section className={styles.actionsSection}>
-                <h3 className={styles.sidebarTitle}>Quick Actions</h3>
-                <div className={styles.actionButtons}>
-                  <button className={styles.actionButton}>
-                    <span className={styles.actionIcon}>▶️</span>
-                    Continue Learning
-                  </button>
-                  <button className={styles.actionButton}>
-                    <span className={styles.actionIcon}>📝</span>
-                    Take Practice Test
-                  </button>
-                  <button className={styles.actionButton}>
-                    <span className={styles.actionIcon}>💬</span>
-                    Ask Question
-                  </button>
-                  <button className={styles.actionButton}>
-                    <span className={styles.actionIcon}>📊</span>
-                    View Analytics
-                  </button>
+                 
                 </div>
               </section>
             </div>

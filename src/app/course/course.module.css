@@ -1,6 +1,8 @@
 .page {
   min-height: 100vh;
-  background-color: #1f2937;
+  width: 100vw;
+  align-self: 'center';
+  background-color: #f9fafb;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
   display: flex;
 }
@@ -12,14 +14,20 @@
   justify-content: center;
   min-height: 100vh;
   gap: 1rem;
-  color: #fff;
+  color: #111827;
+  background-color: #f9fafb;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
 }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #374151;
-  border-top: 4px solid #10b981;
+  border: 4px solid #e5e7eb;
+  border-top: 4px solid #111827;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -315,11 +323,13 @@
 
 /* Progress Section */
 .progressSection {
-  background: #374151;
+  background: #fff;
   padding: 2rem;
   border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
   display: flex;
   justify-content: center;
+  margin-bottom: 2rem;
 }
 
 .progressContainer {
@@ -399,15 +409,17 @@
 
 /* Difficulty Section */
 .difficultySection {
-  background: #374151;
+  background: #fff;
   padding: 2rem;
   border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 2rem;
 }
 
 .sectionTitle {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #fff;
+  color: #111827;
   margin: 0 0 1.5rem 0;
 }
 
@@ -418,7 +430,7 @@
 }
 
 .difficultyCard {
-  background: #4b5563;
+  background: #f9fafb;
   padding: 1.5rem;
   border-radius: 0.75rem;
   border-left: 4px solid;
@@ -430,10 +442,6 @@
 
 .mediumCard {
   border-left-color: #f59e0b;
-}
-
-.hardCard {
-  border-left-color: #ef4444;
 }
 
 .difficultyHeader {
@@ -477,24 +485,27 @@
 .difficultyNumbers {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #fff;
+  color: #111827;
 }
 
 /* Stats Section */
 .statsSection {
-  background: #374151;
-  padding: 2rem;
+  background: #fff;
+
   border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 1.5rem;
 }
 
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  padding: 1.5rem;
   gap: 1rem;
 }
 
 .statCard {
-  background: #4b5563;
+  background: #f9fafb;
   padding: 1.5rem;
   border-radius: 0.5rem;
   display: flex;
@@ -514,28 +525,546 @@
 .statNumber {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #fff;
+  color: #111827;
 }
 
 .statLabel {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 /* Right Sidebar */
 .courseNavSection,
 .documentationSection,
 .roadmapSection,
-.actionsSection {
-  background: #374151;
+.actionsSection,
+.statsSection {
+  background: #fff;
   padding: 1.5rem;
   border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 1.5rem;
+}
+
+/* Roadmap Section - Left column styling */
+.roadmapSection {
+  background: #ffffff;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid #e4e7eb;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.roadmapTimeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+  padding-left: 0.75rem;
+}
+
+.roadmapTimeline::before {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #10b981 0%, #3b82f6 50%, #e5e7eb 100%);
+  border-radius: 1px;
+}
+
+.roadmapItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  position: relative;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+.roadmapItem:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
+}
+
+.roadmapDot {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+  position: relative;
+  z-index: 2;
+}
+
+.roadmapItem.completed .roadmapDot {
+  background: #10b981;
+  box-shadow: 0 0 0 4px #d1fae5;
+}
+
+.roadmapItem.current .roadmapDot {
+  background: #3b82f6;
+  box-shadow: 0 0 0 4px #dbeafe;
+  animation: pulse 2s infinite;
+}
+
+.roadmapItem.upcoming .roadmapDot {
+  background: #e5e7eb;
+  box-shadow: 0 0 0 4px #f3f4f6;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px #dbeafe;
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.2);
+  }
+}
+
+.roadmapContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.roadmapTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.roadmapDescription {
+  font-size: 0.875rem;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.roadmapStatus {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  width: fit-content;
+}
+
+.roadmapItem.completed .roadmapStatus {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.roadmapItem.current .roadmapStatus {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.roadmapItem.upcoming .roadmapStatus {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.roadmapItem {
+  cursor: pointer;
+}
+
+.roadmapItem.selected {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px -2px rgba(59, 130, 246, 0.2);
+}
+
+/* Current Step Section */
+.currentStepSection {
+  background: #fff;
+  border-radius: 1rem;
+  border: 1px solid #e5e7eb;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.stepHeader {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.stepIcon {
+  font-size: 2.5rem;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  border-radius: 0.75rem;
+  flex-shrink: 0;
+}
+
+.stepInfo {
+  flex: 1;
+}
+
+.stepTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 0.5rem 0;
+}
+
+.stepDescription {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin: 0 0 1rem 0;
+  line-height: 1.5;
+}
+
+.stepProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.progressBar {
+  width: 100%;
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.progressText {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.stepContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.contentTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 1rem 0;
+}
+
+.topicsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.topicItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+}
+
+.topicIcon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.topicName {
+  font-size: 0.875rem;
+  color: #374151;
+  font-weight: 500;
+}
+
+.resourcesList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.resourceItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.resourceItem:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.resourceItem.completed {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.resourceItem.in-progress {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.resourceIcon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.resourceInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.resourceTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.resourceMeta {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.resourceStatus {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.actionsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.primaryButton {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.primaryButton:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.secondaryButton {
+  background: #f8fafc;
+  color: #374151;
+  border: 1px solid #e2e8f0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.secondaryButton:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+/* Tasks Section */
+.tasksSection {
+  margin-bottom: 1.5rem;
+}
+
+.tasksList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.taskItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.taskItem:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.taskItem.taskCompleted {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.taskCheckbox {
+  font-size: 1rem;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
+
+.taskCheckbox:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.taskCheckbox:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.taskInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.taskTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.3;
+  transition: all 0.2s ease;
+}
+
+.taskTitleCompleted {
+  color: #059669;
+  text-decoration: line-through;
+}
+
+.taskDescription {
+  font-size: 0.75rem;
+  color: #64748b;
+  line-height: 1.4;
+  transition: all 0.2s ease;
+}
+
+.taskDescriptionCompleted {
+  color: #86efac;
+  text-decoration: line-through;
+}
+
+/* Documentation Section */
+.docList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.docItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.docItem:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.docIcon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.docInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.docTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.docLink {
+  font-size: 0.75rem;
+  color: #3b82f6;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.docLink:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+/* Resource Links */
+.resourceLink {
+  font-size: 0.75rem;
+  color: #3b82f6;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.resourceLink:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
 }
 
 .sidebarTitle {
   font-size: 1rem;
   font-weight: 600;
-  color: #fff;
+  color: #111827;
   margin: 0 0 1rem 0;
 }
 
@@ -546,8 +1075,8 @@
 }
 
 .navTab {
-  background: #4b5563;
-  color: #9ca3af;
+  background: #f3f4f6;
+  color: #6b7280;
   border: none;
   padding: 0.5rem 1rem;
   border-radius: 0.375rem;
@@ -557,8 +1086,8 @@
 }
 
 .navTab:hover {
-  background: #6b7280;
-  color: #fff;
+  background: #e5e7eb;
+  color: #374151;
 }
 
 .activeNavTab {
@@ -577,7 +1106,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem;
-  background: #4b5563;
+  background: #f9fafb;
   border-radius: 0.5rem;
 }
 
@@ -594,12 +1123,12 @@
 .docTitle {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #fff;
+  color: #111827;
 }
 
 .docDescription {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .docStatus {
@@ -658,12 +1187,12 @@
 .roadmapTitle {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #fff;
+  color: #111827;
 }
 
 .roadmapDescription {
   font-size: 0.75rem;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .roadmapStatus {
@@ -680,7 +1209,7 @@
 }
 
 .upcoming .roadmapStatus {
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .actionButtons {
@@ -690,8 +1219,8 @@
 }
 
 .actionButton {
-  background: #4b5563;
-  color: #fff;
+  background: #f3f4f6;
+  color: #374151;
   border: none;
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
@@ -705,11 +1234,208 @@
 }
 
 .actionButton:hover {
-  background: #6b7280;
+  background: #e5e7eb;
 }
 
 .actionIcon {
   font-size: 1rem;
+}
+
+/* Resources & Progress Section */
+.resourcesSection {
+  background: #ffffff;
+  border-radius: 1rem;
+  border-color: #e4e7eb;
+  border: 1px solid;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.resourcesContainer {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.mainProgressCard {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.progressVisual {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+.circularProgress {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.progressRing {
+  width: 100%;
+  height: 100%;
+}
+
+.progressCenter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: white;
+}
+
+.mainProgressNumber {
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1;
+  color: #000;
+}
+
+.mainProgressTotal {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #9ca3af;
+  margin-left: 0.25rem;
+}
+
+.progressStatus {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.solvedStatus {
+  font-size: 1rem;
+  color: #10b981;
+  font-weight: 500;
+}
+
+.attemptingStatus {
+  font-size: 0.875rem;
+  color: #9ca3af;
+}
+
+.difficultyBreakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 120px;
+}
+
+.difficultyCard {
+  background: #f9fafb;
+  border-radius: 0.75rem;
+
+  padding: 1rem;
+  text-align: center;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.difficultyCard:hover {
+  border-color: #e4e7eb;
+}
+
+.documentationCard {
+  border-left: 4px solid #14b8a6;
+}
+
+.resourcesCard {
+  border-left: 4px solid #f59e0b;
+}
+
+.difficultyLabel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #000;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.difficultyNumbers {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #9ca3af;
+}
+
+/* Resources List Section */
+.resourcesListSection {
+  background: #1f2937;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.resourcesList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.resourceItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #374151;
+  border-radius: 0.75rem;
+  transition: background-color 0.2s ease;
+}
+
+.resourceItem:hover {
+  background: #4b5563;
+}
+
+.resourceIcon {
+  font-size: 1.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1f2937;
+  border-radius: 0.5rem;
+}
+
+.resourceInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.resourceTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.resourceCount {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.resourceStatus {
+  font-size: 1.25rem;
+  width: 2rem;
+  text-align: center;
+}
+
+/* Progress Ring Animations */
+.documentationProgress {
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s ease;
+}
+
+.resourcesProgress {
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s ease;
 }
 
 /* Responsive Design */

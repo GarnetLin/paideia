@@ -91,12 +91,7 @@ export default function Header({
       </div>
       
       <div className={styles.headerRight}>
-        {showNotifications && (
-          <div className={styles.notifications}>
-            <span className={styles.bellIcon}>🔔</span>
-            <span className={styles.notificationBadge}>{notificationCount}</span>
-          </div>
-        )}
+       
         
         <div className={styles.userProfile} onClick={handleProfileClick} ref={dropdownRef}>
           <div className={styles.profilePicture}>

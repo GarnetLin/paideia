@@ -66,10 +66,7 @@
   cursor: pointer;
 }
 
-.bellIcon {
-  font-size: 1.25rem;
-  color: #6b7280;
-}
+
 
 .notificationBadge {
   position: absolute;
@@ -196,9 +193,7 @@
   color: #f3f4f6;
 }
 
-.header.dark .bellIcon {
-  color: #9ca3af;
-}
+
 
 .header.dark .userProfile:hover {
   background: #374151;
