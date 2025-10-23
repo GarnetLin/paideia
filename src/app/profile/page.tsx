@@ -28,7 +28,7 @@ export default function Profile() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!isLoading && !user) {
-      router.push('/');
+      router.push("/");
     }
   }, [isLoading, user, router]);
 
@@ -38,12 +38,8 @@ export default function Profile() {
       setFormData({
         username: user.username,
         email: user.email,
-        firstName: "",
-        lastName: "",
-        bio: "Passionate learner exploring new technologies and skills.",
-        location: "San Francisco, CA",
-        website: "https://example.com",
-        phone: "+1 (555) 123-4567",
+        bio: "",
+        skills: [],
       });
     }
   }, [user]);
@@ -93,7 +89,6 @@ export default function Profile() {
       const updatedUser = await userService.updateProfile(updateData);
 
       // Update local state
-      setUser(updatedUser);
       localStorage.setItem("user", JSON.stringify(updatedUser));
 
       setSuccess("Profile updated successfully!");
@@ -117,8 +112,8 @@ export default function Profile() {
       setFormData({
         username: user.username,
         email: user.email,
-        bio: user.bio || "",
-        skills: user.skills || [],
+        bio: "",
+        skills: [],
       });
     }
     setIsEditing(false);
