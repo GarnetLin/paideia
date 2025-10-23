@@ -21,6 +21,9 @@ export default function Sidebar({ activeTab = "overview", onTabChange }: Sidebar
       case "overview":
         router.push('/home');
         break;
+      case "courses":
+        router.push('/courses');
+        break;
       case "course":
         router.push('/course');
         break;
@@ -35,7 +38,7 @@ export default function Sidebar({ activeTab = "overview", onTabChange }: Sidebar
       <div className={styles.sidebarContent}>
         {/* Branding */}
         <div className={styles.branding}>
-          <div className={styles.brandIcon}>📚</div>
+          <div className={styles.brandIcon}>📖</div>
           <h1 className={styles.brandName}>Paideia</h1>
         </div>
 

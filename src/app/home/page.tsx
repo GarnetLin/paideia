@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Header from "../../components/Header";
+import Sidebar from "../../components/Sidebar";
 import styles from "./home.module.css";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -34,6 +35,9 @@ export default function Home() {
 
   return (
     <div className={styles.page}>
+      {/* Sidebar */}
+      <Sidebar activeTab="overview" />
+      
       {/* Main Content */}
       <div className={styles.mainContent}>
         {/* Header */}
