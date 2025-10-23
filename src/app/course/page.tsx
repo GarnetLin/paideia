@@ -297,7 +297,6 @@ export default function CourseDetails() {
       <div className={styles.page}>
         <div className={styles.loading}>
           <div className={styles.spinner}></div>
-          <p>Loading...</p>
         </div>
       </div>
     );
