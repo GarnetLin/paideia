@@ -6,12 +6,11 @@ import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import { userService, User, UpdateUserData } from "../../services/api";
 import styles from "./profile.module.css";
-import { useAuth } from "../../hooks/useAuth";
 
 export default function Profile() {
   const router = useRouter();
-  const { user, isLoading } = useAuth();
-  const [activeTab, setActiveTab] = useState("profile");
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,28 +24,55 @@ export default function Profile() {
     skills: [] as string[],
   });
 
-  // Redirect to login if not authenticated
   useEffect(() => {
-    if (!isLoading && !user) {
-      router.push('/');
-    }
-  }, [isLoading, user, router]);
+    const fetchUserData = async () => {
+      try {
+        // Check if user is authenticated
+        const token = localStorage.getItem("token");
+        if (!token) {
+          router.push("/");
+          return;
+        }
 
-  // Initialize form data when user is available
-  useEffect(() => {
-    if (user) {
-      setFormData({
-        username: user.username,
-        email: user.email,
-        firstName: "",
-        lastName: "",
-        bio: "Passionate learner exploring new technologies and skills.",
-        location: "San Francisco, CA",
-        website: "https://example.com",
-        phone: "+1 (555) 123-4567",
-      });
-    }
-  }, [user]);
+        // Fetch fresh user data from API
+        const userData = await userService.getCurrentUser();
+        setUser(userData);
+        setFormData({
+          username: userData.username,
+          email: userData.email,
+          bio: userData.bio || "",
+          skills: userData.skills || [],
+        });
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+        setError("Failed to load profile data");
+        // If API call fails, try to use cached data
+        const cachedUser = localStorage.getItem("user");
+        if (cachedUser) {
+          try {
+            const parsedUser = JSON.parse(cachedUser);
+            setUser(parsedUser);
+            setFormData({
+              username: parsedUser.username,
+              email: parsedUser.email,
+              bio: parsedUser.bio || "",
+              skills: parsedUser.skills || [],
+            });
+          } catch (parseError) {
+            router.push("/");
+            return;
+          }
+        } else {
+          router.push("/");
+          return;
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUserData();
+  }, [router]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -168,6 +194,7 @@ export default function Profile() {
       <div className={styles.page}>
         <div className={styles.loading}>
           <div className={styles.spinner}></div>
+          <p>Loading...</p>
         </div>
       </div>
     );
