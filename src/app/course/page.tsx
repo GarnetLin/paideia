@@ -455,21 +455,25 @@ export default function CourseDetails() {
                         const stepIndex = selectedRoadmapStep !== null ? selectedRoadmapStep : roadmapData.items.findIndex(item => item.status === 'current');
                         const taskId = `${stepIndex}-${index}`;
                         const isCompleted = completedTasks.has(taskId);
+                        const isCurrentStep = currentStep.status === 'current';
+                        const isCompletedStep = currentStep.status === 'completed';
+                        const canToggle = isCurrentStep || isCompletedStep;
                         
                         return (
-                          <div key={index} className={`${styles.taskItem} ${isCompleted ? styles.taskCompleted : ''}`}>
+                          <div key={index} className={`${styles.taskItem} ${isCompleted ? styles.taskCompleted : ''} ${!canToggle ? styles.taskDisabled : ''}`}>
                             <button 
-                              className={styles.taskCheckbox}
-                              onClick={() => toggleTaskCompletion(stepIndex, index)}
-                              aria-label={isCompleted ? 'Mark as incomplete' : 'Mark as complete'}
+                              className={`${styles.taskCheckbox} ${!canToggle ? styles.taskCheckboxDisabled : ''}`}
+                              onClick={() => canToggle && toggleTaskCompletion(stepIndex, index)}
+                              disabled={!canToggle}
+                              aria-label={canToggle ? (isCompleted ? 'Mark as incomplete' : 'Mark as complete') : 'Task not available yet'}
                             >
-                              {isCompleted ? '✅' : '⏳'}
+                              {isCompleted ? '✅' : (canToggle ? '⏳' : '🔒')}
                             </button>
                             <div className={styles.taskInfo}>
-                              <span className={`${styles.taskTitle} ${isCompleted ? styles.taskTitleCompleted : ''}`}>
+                              <span className={`${styles.taskTitle} ${isCompleted ? styles.taskTitleCompleted : ''} ${!canToggle ? styles.taskTitleDisabled : ''}`}>
                                 {task.title}
                               </span>
-                              <span className={`${styles.taskDescription} ${isCompleted ? styles.taskDescriptionCompleted : ''}`}>
+                              <span className={`${styles.taskDescription} ${isCompleted ? styles.taskDescriptionCompleted : ''} ${!canToggle ? styles.taskDescriptionDisabled : ''}`}>
                                 {task.description}
                               </span>
                             </div>

@@ -935,6 +935,12 @@
   border-color: #bbf7d0;
 }
 
+.taskItem.taskDisabled {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+  opacity: 0.6;
+}
+
 .taskCheckbox {
   font-size: 1rem;
   flex-shrink: 0;
@@ -959,6 +965,17 @@
 .taskCheckbox:focus {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
+}
+
+.taskCheckbox:disabled,
+.taskCheckboxDisabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.taskCheckbox:disabled:hover,
+.taskCheckboxDisabled:hover {
+  background: none;
 }
 
 .taskInfo {
@@ -991,6 +1008,14 @@
 .taskDescriptionCompleted {
   color: #86efac;
   text-decoration: line-through;
+}
+
+.taskTitleDisabled {
+  color: #9ca3af;
+}
+
+.taskDescriptionDisabled {
+  color: #d1d5db;
 }
 
 /* Documentation Section */
