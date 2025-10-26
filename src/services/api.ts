@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'https://skill-founda-backend.onrender.com';
+// Load from .env (with fallback for local dev)
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  'https://skill-founda-backend.onrender.com';
 
 // Create axios instance with default config
 const api = axios.create({
@@ -70,8 +73,12 @@ export const userService = {
       return response.data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        // Check for network errors
+        if (!error.response && error.code === 'ERR_NETWORK') {
+          throw new Error('Network error: Unable to connect to server');
+        }
         throw new Error(
-          error.response?.data?.message || 'Failed to fetch user data'
+          error.response?.data?.message || 'Failed to fetch user profile'
         );
       }
       throw new Error('An unexpected error occurred');

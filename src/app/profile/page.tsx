@@ -34,7 +34,7 @@ export default function Profile() {
           return;
         }
 
-        // Fetch fresh user data from API
+        // Try to fetch fresh user data from API
         const userData = await userService.getCurrentUser();
         setUser(userData);
         setFormData({
@@ -43,9 +43,11 @@ export default function Profile() {
           bio: userData.bio || "",
           skills: userData.skills || [],
         });
+        // Update cached data with fresh data
+        localStorage.setItem("user", JSON.stringify(userData));
       } catch (error) {
         console.error("Error fetching user data:", error);
-        setError("Failed to load profile data");
+
         // If API call fails, try to use cached data
         const cachedUser = localStorage.getItem("user");
         if (cachedUser) {
@@ -58,11 +60,17 @@ export default function Profile() {
               bio: parsedUser.bio || "",
               skills: parsedUser.skills || [],
             });
+            // Show warning that data might be outdated
+            setError("Unable to connect to server. Showing cached data.");
           } catch (parseError) {
+            console.error("Error parsing cached user:", parseError);
+            setError("Failed to load profile data");
             router.push("/");
             return;
           }
         } else {
+          // No cached data and API failed
+          setError("Failed to load profile data");
           router.push("/");
           return;
         }
@@ -278,7 +286,9 @@ export default function Profile() {
                 <div className={styles.profileActions}>
                   <button
                     className={styles.editButton}
-                    onClick={() => setIsEditing(!isEditing)}
+                    onClick={() =>
+                      isEditing ? handleCancel() : setIsEditing(true)
+                    }
                     disabled={isSaving}
                   >
                     {isEditing ? "Cancel" : "Edit Profile"}

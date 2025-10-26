@@ -7,9 +7,13 @@ import styles from "./page.module.css";
 import Link from "next/link";
 import { useAuth } from "../hooks/useAuth";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "https://skill-founda-backend.onrender.com";
+
 async function loginUser(email: string, password: string) {
   try {
-    const response = await axios.post("https://skill-founda-backend.onrender.com/auth/login", {
+    const response = await axios.post(`${API_BASE_URL}/auth/login`, {
       email,
       password,
     });
@@ -20,7 +24,7 @@ async function loginUser(email: string, password: string) {
       if (error.response) {
         throw new Error(error.response.data.message || "Login failed.");
       } else if (error.request) {
-        throw new Error("No response from server. Please try again later.", error.response);
+        throw new Error("No response from server. Please try again later.");
       } else {
         throw new Error("An error occurred while setting up the request.");
       }
@@ -39,7 +43,7 @@ export default function Home() {
   // Redirect if already authenticated
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      router.push('/home');
+      router.push("/home");
     }
   }, [isLoading, isAuthenticated, router]);
 
@@ -51,10 +55,10 @@ export default function Home() {
       const response = await loginUser(email, password);
       // Use the login function from useAuth hook
       login(response.token, response.user);
-      
+
       // Navigate to home page after successful login
       setTimeout(() => {
-        router.push('/home');
+        router.push("/home");
       }, 100);
     } catch (err) {
       if (err instanceof Error) {
@@ -77,16 +81,18 @@ export default function Home() {
           </div>
           <div className={styles.right}>
             <div className={styles.authContainer}>
-              <div style={{ textAlign: 'center', padding: '2rem' }}>
-                <div style={{ 
-                  width: '40px', 
-                  height: '40px', 
-                  border: '4px solid #f3f3f3',
-                  borderTop: '4px solid #007bff',
-                  borderRadius: '50%',
-                  animation: 'spin 1s linear infinite',
-                  margin: '0 auto 1rem'
-                }}></div>
+              <div style={{ textAlign: "center", padding: "2rem" }}>
+                <div
+                  style={{
+                    width: "40px",
+                    height: "40px",
+                    border: "4px solid #f3f3f3",
+                    borderTop: "4px solid #007bff",
+                    borderRadius: "50%",
+                    animation: "spin 1s linear infinite",
+                    margin: "0 auto 1rem",
+                  }}
+                ></div>
                 <p>Checking authentication...</p>
               </div>
             </div>
@@ -114,7 +120,10 @@ export default function Home() {
               <button className={`${styles.tab} ${styles.activeTab}`}>
                 Sign in
               </button>
-              <Link href="/signup" className={`${styles.tab} ${styles.inactiveTab}`}>
+              <Link
+                href="/signup"
+                className={`${styles.tab} ${styles.inactiveTab}`}
+              >
                 Sign up
               </Link>
             </div>
@@ -133,7 +142,7 @@ export default function Home() {
                   required
                 />
               </div>
-              
+
               <div className={styles.inputGroup}>
                 <label htmlFor="password">Password</label>
                 <input
@@ -150,7 +159,7 @@ export default function Home() {
               <button className={styles.signInButton} type="submit">
                 Sign in
               </button>
-              
+
               {error && <div className={styles.error}>{error}</div>}
             </form>
 
@@ -160,7 +169,10 @@ export default function Home() {
                 Forgot password?
               </Link>
               <div className={styles.signUpPrompt}>
-                Don&apos;t have an account? <Link href="/signup" className={styles.signUpLink}>Sign up</Link>
+                Don&apos;t have an account?{" "}
+                <Link href="/signup" className={styles.signUpLink}>
+                  Sign up
+                </Link>
               </div>
             </div>
           </div>
