@@ -8,24 +8,27 @@ interface SidebarProps {
   onTabChange?: (tab: string) => void;
 }
 
-export default function Sidebar({ activeTab = "overview", onTabChange }: SidebarProps) {
+export default function Sidebar({
+  activeTab = "overview",
+  onTabChange,
+}: SidebarProps) {
   const router = useRouter();
 
   const handleTabClick = (tab: string) => {
     if (onTabChange) {
       onTabChange(tab);
     }
-    
+
     // Handle navigation for specific tabs
     switch (tab) {
       case "overview":
-        router.push('/home');
+        router.push("/home");
         break;
       case "courses":
-        router.push('/courses');
+        router.push("/courses");
         break;
       case "course":
-        router.push('/course');
+        router.push("/course");
         break;
       default:
         // For other tabs, just update the active state
@@ -44,38 +47,26 @@ export default function Sidebar({ activeTab = "overview", onTabChange }: Sidebar
 
         {/* Navigation */}
         <nav className={styles.navigation}>
-          <button 
-            className={`${styles.navItem} ${activeTab === 'overview' ? styles.activeNavItem : ''}`}
-            onClick={() => handleTabClick('overview')}
+          <button
+            className={`${styles.navItem} ${
+              activeTab === "overview" ? styles.activeNavItem : ""
+            }`}
+            onClick={() => handleTabClick("overview")}
           >
             <span className={styles.navIcon}>📊</span>
             Overview
           </button>
-          
-          <button 
-            className={`${styles.navItem} ${activeTab === 'courses' ? styles.activeNavItem : ''}`}
-            onClick={() => handleTabClick('courses')}
+
+          <button
+            className={`${styles.navItem} ${
+              activeTab === "courses" ? styles.activeNavItem : ""
+            }`}
+            onClick={() => handleTabClick("courses")}
           >
             <span className={styles.navIcon}>📚</span>
             Courses
           </button>
-          
-    
         </nav>
-
-        {/* Premium Section */}
-        <div className={styles.premiumSection}>
-          <div className={styles.premiumCard}>
-            <h3 className={styles.premiumTitle}>Go premium</h3>
-            <p className={styles.premiumDescription}>
-              Explore 500+ courses with lifetime membership
-            </p>
-            <button className={styles.premiumButton}>Get Access</button>
-            <div className={styles.premiumIllustration}>
-              <div className={styles.premiumIcon}>🎓</div>
-            </div>
-          </div>
-        </div>
       </div>
     </aside>
   );

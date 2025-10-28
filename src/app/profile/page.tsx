@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import { userService, User, UpdateUserData } from "../../services/api";
+import { compressImage, validateImageFile, notify } from "../../utils";
 import styles from "./profile.module.css";
 
 export default function Profile() {
@@ -13,8 +14,9 @@ export default function Profile() {
   const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const hasFetched = useRef(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form states
   const [formData, setFormData] = useState({
@@ -22,9 +24,14 @@ export default function Profile() {
     email: "",
     bio: "",
     skills: [] as string[],
+    skillsInput: "",
   });
 
   useEffect(() => {
+    // Prevent multiple API calls
+    if (hasFetched.current) return;
+    hasFetched.current = true;
+
     const fetchUserData = async () => {
       try {
         // Check if user is authenticated
@@ -42,6 +49,7 @@ export default function Profile() {
           email: userData.email,
           bio: userData.bio || "",
           skills: userData.skills || [],
+          skillsInput: "",
         });
         // Update cached data with fresh data
         localStorage.setItem("user", JSON.stringify(userData));
@@ -59,18 +67,17 @@ export default function Profile() {
               email: parsedUser.email,
               bio: parsedUser.bio || "",
               skills: parsedUser.skills || [],
+              skillsInput: "",
             });
-            // Show warning that data might be outdated
-            setError("Unable to connect to server. Showing cached data.");
           } catch (parseError) {
             console.error("Error parsing cached user:", parseError);
-            setError("Failed to load profile data");
+            notify.error("Failed to load profile data");
             router.push("/");
             return;
           }
         } else {
           // No cached data and API failed
-          setError("Failed to load profile data");
+          notify.error("Failed to load profile data");
           router.push("/");
           return;
         }
@@ -90,29 +97,158 @@ export default function Profile() {
       ...prev,
       [name]: value,
     }));
-    // Clear error when user starts typing
-    if (error) setError(null);
+    // Clear any existing notifications when user starts typing
+    notify.clear();
   };
 
   const handleSkillsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    const skillsArray = value
-      .split(",")
-      .map((skill) => skill.trim())
-      .filter((skill) => skill);
     setFormData((prev) => ({
       ...prev,
-      skills: skillsArray,
+      skillsInput: value,
     }));
-    if (error) setError(null);
+    // Clear any existing notifications when user starts typing
+    notify.clear();
+  };
+
+  const handleSkillsKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      e.stopPropagation();
+      const value = e.currentTarget.value;
+      addSkill(value);
+    }
+  };
+
+  const handleSkillsBlur = () => {
+    const value = formData.skillsInput;
+    addSkill(value);
+  };
+
+  const addSkill = (skill: string) => {
+    const trimmedSkill = skill.trim();
+    if (trimmedSkill && !formData.skills.includes(trimmedSkill)) {
+      setFormData((prev) => ({
+        ...prev,
+        skills: [...prev.skills, trimmedSkill],
+        skillsInput: "",
+      }));
+    } else if (trimmedSkill && formData.skills.includes(trimmedSkill)) {
+      // Clear input if skill already exists
+      setFormData((prev) => ({
+        ...prev,
+        skillsInput: "",
+      }));
+    }
+  };
+
+  const handleSkillsContainerClick = () => {
+    if (isEditing) {
+      // Focus the input when container is clicked
+      const input = document.getElementById("skills");
+      if (input) {
+        input.focus();
+      }
+    }
+  };
+
+  const removeSkill = (skillToRemove: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      skills: prev.skills.filter((skill) => skill !== skillToRemove),
+    }));
+  };
+
+  const handleAvatarChange = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    await uploadAvatar(file);
+  };
+
+  const uploadAvatar = async (file: File) => {
+    // Validate file using utility function
+    const validation = validateImageFile(file, 5 * 1024 * 1024);
+    if (!validation.isValid) {
+      notify.error(validation.error!);
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+
+    try {
+      // Compress image using utility function
+      const compressionResult = await compressImage(file, {
+        maxWidth: 300,
+        maxHeight: 300,
+        quality: 0.8,
+        format: "image/jpeg",
+      });
+
+      console.log(
+        `Image compressed: ${compressionResult.compressionRatio}% size reduction`
+      );
+
+      // Upload avatar using API service
+      const result = await userService.uploadAvatar(compressionResult.dataUrl);
+
+      // Update user state with new avatar
+      setUser(result);
+
+      // Update cached user data
+      localStorage.setItem("user", JSON.stringify(result));
+
+      notify.success("Avatar updated successfully! ✨");
+    } catch (error) {
+      console.error("Error uploading avatar:", error);
+      notify.error(
+        error instanceof Error ? error.message : "Failed to upload avatar"
+      );
+    } finally {
+      setIsUploadingAvatar(false);
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleDeleteAvatar = async () => {
+    if (!user?.profilePicture) return;
+
+    setIsUploadingAvatar(true);
+
+    try {
+      // Delete avatar using API service
+      const result = await userService.deleteAvatar();
+
+      // Update user state with updated user data
+      setUser(result);
+
+      // Update cached user data
+      localStorage.setItem("user", JSON.stringify(result));
+
+      notify.success("Avatar deleted successfully! 🗑️");
+    } catch (error) {
+      console.error("Error deleting avatar:", error);
+      notify.error(
+        error instanceof Error ? error.message : "Failed to delete avatar"
+      );
+    } finally {
+      setIsUploadingAvatar(false);
+    }
   };
 
   const handleSave = async () => {
     if (!user) return;
 
     setIsSaving(true);
-    setError(null);
-    setSuccess(null);
 
     try {
       // Prepare update data
@@ -121,6 +257,7 @@ export default function Profile() {
         email: formData.email,
         bio: formData.bio,
         skills: formData.skills,
+        profilePicture: user.profilePicture,
       };
 
       // Call API to update profile
@@ -130,14 +267,11 @@ export default function Profile() {
       setUser(updatedUser);
       localStorage.setItem("user", JSON.stringify(updatedUser));
 
-      setSuccess("Profile updated successfully!");
+      notify.success("Profile updated successfully! 🎉");
       setIsEditing(false);
-
-      // Clear success message after 3 seconds
-      setTimeout(() => setSuccess(null), 3000);
     } catch (error) {
       console.error("Error updating profile:", error);
-      setError(
+      notify.error(
         error instanceof Error ? error.message : "Failed to update profile"
       );
     } finally {
@@ -153,11 +287,10 @@ export default function Profile() {
         email: user.email,
         bio: user.bio || "",
         skills: user.skills || [],
+        skillsInput: "",
       });
     }
     setIsEditing(false);
-    setError(null);
-    setSuccess(null);
   };
 
   const handleDeleteAccount = async () => {
@@ -176,7 +309,7 @@ export default function Profile() {
       router.push("/");
     } catch (error) {
       console.error("Error deleting account:", error);
-      setError(
+      notify.error(
         error instanceof Error ? error.message : "Failed to delete account"
       );
     }
@@ -187,26 +320,16 @@ export default function Profile() {
 
     try {
       await userService.resetPassword(user.email);
-      setSuccess("Password reset email sent! Check your inbox.");
-      setTimeout(() => setSuccess(null), 5000);
+      notify.success("Password reset email sent! Check your inbox. 📧", {
+        duration: 5000,
+      });
     } catch (error) {
       console.error("Error resetting password:", error);
-      setError(
+      notify.error(
         error instanceof Error ? error.message : "Failed to send reset email"
       );
     }
   };
-
-  if (isLoading) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.loading}>
-          <div className={styles.spinner}></div>
-          <p>Loading...</p>
-        </div>
-      </div>
-    );
-  }
 
   if (!user) {
     return null;
@@ -228,9 +351,17 @@ export default function Profile() {
           <div className={styles.headerRight}>
             <div className={styles.userProfile}>
               <div className={styles.profilePicture}>
-                <span className={styles.profileInitial}>
-                  {user.username.charAt(0).toUpperCase()}
-                </span>
+                {user.profilePicture ? (
+                  <img
+                    src={user.profilePicture}
+                    alt={user.username}
+                    className={styles.profileImageHeader}
+                  />
+                ) : (
+                  <span className={styles.profileInitial}>
+                    {user.username.charAt(0).toUpperCase()}
+                  </span>
+                )}
               </div>
               <div className={styles.profileInfo}>
                 <span className={styles.profileName}>{user.username}</span>
@@ -243,43 +374,91 @@ export default function Profile() {
 
         {/* Content Area */}
         <main className={styles.content}>
-          {/* Error and Success Messages */}
-          {error && (
-            <div className={styles.errorMessage}>
-              <span className={styles.errorIcon}>⚠️</span>
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className={styles.successMessage}>
-              <span className={styles.successIcon}>✅</span>
-              {success}
-            </div>
-          )}
+          {/* Hidden file input for avatar upload */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            style={{ display: "none" }}
+          />
 
           <div className={styles.contentGrid}>
             {/* Left Column - Profile Info */}
             <div className={styles.leftColumn}>
               {/* Profile Header */}
               <section className={styles.profileHeader}>
-                <div className={styles.profileImageSection}>
-                  <div className={styles.profileImageContainer}>
-                    <div className={styles.profileImage}>
-                      <span className={styles.profileImageInitial}>
-                        {user.username.charAt(0).toUpperCase()}
-                      </span>
+                <div className={styles.profileInfoContainer}>
+                  <div className={styles.profileImageSection}>
+                    <div className={styles.profileImageContainer}>
+                      <div className={styles.profileImage}>
+                        {isUploadingAvatar ? (
+                          <div className={styles.uploadingSpinner}>
+                            <div className={styles.spinner}></div>
+                          </div>
+                        ) : user.profilePicture ? (
+                          <img
+                            src={user.profilePicture}
+                            alt={user.username}
+                            className={styles.profileImageLarge}
+                          />
+                        ) : (
+                          <span className={styles.profileImageInitial}>
+                            {user.username.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <button className={styles.changePhotoButton}>
-                      Change Photo
-                    </button>
-                  </div>
-                  <div className={styles.profileBasicInfo}>
-                    <h1 className={styles.profileName}>{user.username}</h1>
+                    <div className={styles.profileBasicInfo}>
+                      <h1 className={styles.profileName}>{user.username}</h1>
+                      <p className={styles.memberSince}>
+                        Member since{" "}
+                        {new Date(user.createdAt).toLocaleDateString()}
+                      </p>
+                      <div className={styles.avatarActionsContainer}>
+                        <div className={styles.avatarActions}>
+                          <button
+                            className={`${styles.changePhotoButton} ${
+                              isUploadingAvatar ? styles.buttonLoading : ""
+                            }`}
+                            onClick={handleAvatarChange}
+                            disabled={isUploadingAvatar}
+                          >
+                            {isUploadingAvatar ? (
+                              <>
+                                <div className={styles.buttonIcon}></div>
+                                Uploading..
+                              </>
+                            ) : (
+                              <>
+                                <span className={styles.buttonIcon}>➕</span>
+                                Upload
+                              </>
+                            )}
+                          </button>
+                          <button
+                            className={`${styles.deletePhotoButton} ${
+                              !user.profilePicture ? styles.buttonDisabled : ""
+                            } ${isUploadingAvatar ? styles.buttonLoading : ""}`}
+                            onClick={handleDeleteAvatar}
+                            disabled={!user.profilePicture || isUploadingAvatar}
+                          >
+                            {isUploadingAvatar ? (
+                              <>
+                                <div className={styles.buttonSpinner}></div>
+                                Deleting..
+                              </>
+                            ) : (
+                              <>
+                                <span className={styles.buttonIcon}>🗑️</span>
+                                Delete
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                     <p className={styles.profileEmail}>{user.email}</p>
-                    <p className={styles.memberSince}>
-                      Member since{" "}
-                      {new Date(user.createdAt).toLocaleDateString()}
-                    </p>
                   </div>
                 </div>
 
@@ -356,20 +535,55 @@ export default function Profile() {
                   />
                 </div>
 
-                <div className={styles.inputGroup}>
-                  <label htmlFor="skills">Skills (comma-separated)</label>
-                  <input
-                    id="skills"
-                    name="skills"
-                    type="text"
-                    value={formData.skills.join(", ")}
-                    onChange={handleSkillsChange}
-                    disabled={!isEditing}
-                    className={styles.input}
-                    placeholder="JavaScript, React, Node.js, TypeScript"
-                  />
+                <div
+                  className={`${styles.inputGroup} ${styles.skillsInputGroup}`}
+                >
+                  <label htmlFor="skills">Skills</label>
+                  <div
+                    className={`${styles.skillsContainer} ${
+                      !isEditing ? styles.skillsContainerDisabled : ""
+                    }`}
+                    onClick={handleSkillsContainerClick}
+                  >
+                    {formData.skills.map((skill, index) => (
+                      <span
+                        key={`${skill}-${index}`}
+                        className={styles.skillTag}
+                      >
+                        {skill}
+                        {isEditing && (
+                          <button
+                            type="button"
+                            className={styles.removeSkillButton}
+                            onClick={() => removeSkill(skill)}
+                            aria-label={`Remove ${skill} skill`}
+                          >
+                            ×
+                          </button>
+                        )}
+                      </span>
+                    ))}
+                    <input
+                      id="skills"
+                      name="skillsInput"
+                      type="text"
+                      value={formData.skillsInput}
+                      onChange={handleSkillsChange}
+                      onKeyDown={handleSkillsKeyDown}
+                      onBlur={handleSkillsBlur}
+                      disabled={!isEditing}
+                      className={styles.skillsInput}
+                      placeholder={
+                        isEditing
+                          ? "Type a skill and press Enter or comma"
+                          : "Click Edit Profile to add skills"
+                      }
+                    />
+                  </div>
                   <small className={styles.inputHint}>
-                    Enter your skills separated by commas
+                    {isEditing
+                      ? "Type a skill and press Enter or comma to add it"
+                      : 'Click "Edit Profile" to add or remove skills'}
                   </small>
                 </div>
               </section>
