@@ -6,6 +6,7 @@ import Header from "../../components/Header";
 import Sidebar from "../../components/Sidebar";
 import styles from "./courses.module.css";
 import { useAuth } from "../../hooks/useAuth";
+import { aiService, GeneratedRoadmap, roadmapService, roadmapItemService, RoadmapItem } from "../../services/api";
 
 interface Course {
   id: string;
@@ -23,6 +24,7 @@ interface Course {
   progress?: number;
   status: 'not-started' | 'in-progress' | 'completed';
   tags: string[];
+  roadmapId?: number; // ID of the roadmap this course is based on
 }
 
 export default function Courses() {
@@ -34,82 +36,150 @@ export default function Courses() {
   const [sortBy] = useState("popular");
   const [aiPrompt, setAiPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [showAiSidebar, setShowAiSidebar] = useState(true);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [generatedRoadmap, setGeneratedRoadmap] = useState<GeneratedRoadmap | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
+  const [editedItem, setEditedItem] = useState<RoadmapItem | null>(null);
+  const [isLoadingRoadmaps, setIsLoadingRoadmaps] = useState(true);
 
-  // Sample course data
-  const [courses, setCourses] = useState<Course[]>([
- 
-    {
-      id: "1",
-      title: "JavaScript Fundamentals",
-      description: "Master the fundamentals of JavaScript programming from variables to advanced concepts.",
-      instructor: "Alex Thompson",
-      duration: "10 weeks",
-      level: "Beginner",
-      category: "Web Development",
-      rating: 4.6,
-      students: 18750,
-      price: 0,
-      image: "/api/placeholder/300/200",
-      icon: "📋",
-      progress: 4,
-      status: "in-progress",
-      tags: ["JavaScript", "Programming", "Frontend"]
-    },
-    {
-      id: "2",
-      title: "SEO Experts from Zero",
-      description: "Learn search engine optimization strategies to boost your website's visibility and rankings.",
-      instructor: "Lisa Wang",
-      duration: "6 weeks",
-      level: "Beginner",
-      category: "Marketing",
-      rating: 4.5,
-      students: 9650,
-      price: 0,
-      image: "/api/placeholder/300/200",
-      icon: "📊",
-      progress: 97,
-      status: "in-progress",
-      tags: ["SEO", "Marketing", "Analytics"]
-    },
-    {
-      id: "3",
-      title: "Advanced React Patterns",
-      description: "Deep dive into advanced React patterns, performance optimization, and testing strategies.",
-      instructor: "David Kim",
-      duration: "8 weeks",
-      level: "Advanced",
-      category: "Web Development",
-      rating: 4.9,
-      students: 8750,
-      price: 0,
-      image: "/api/placeholder/300/200",
-      icon: "⚡",
-      progress: 0,
-      status: "not-started",
-      tags: ["React", "Advanced", "Performance"]
-    },
-  ]);
+
+  // Course data from backend roadmaps
+  const [courses, setCourses] = useState<Course[]>([]);
+
+  // Fetch roadmaps from backend and convert to courses
+  useEffect(() => {
+    const fetchRoadmaps = async () => {
+      if (!user || isLoading) return;
+
+      setIsLoadingRoadmaps(true);
+      try {
+        // Fetch all user roadmaps
+        const roadmaps = await roadmapService.getMyRoadmaps();
+        
+        // Convert roadmaps to course format
+        const roadmapCourses: Course[] = roadmaps.map((roadmap) => {
+          const items = roadmap.items || [];
+          return {
+            id: `roadmap-${roadmap.id}`,
+            title: roadmap.title || "Untitled Roadmap",
+            description: roadmap.description || "",
+            instructor: "AI Assistant",
+            duration: items.length > 0 ? `${items.length} modules` : "8 weeks",
+            level: "Beginner" as const,
+            category: "AI Generated",
+            rating: 4.8,
+            students: 0,
+            price: 0,
+            image: "/api/placeholder/300/200",
+            icon: "🤖",
+            progress: 0,
+            status: "not-started" as const,
+            tags: items.length > 0 
+              ? items.slice(0, 3).map(item => item.title).filter(Boolean)
+              : ["AI Generated"],
+            roadmapId: roadmap.id
+          };
+        });
+
+        // Combine sample courses with roadmap courses
+        setCourses([...roadmapCourses]);
+      } catch (err) {
+        console.error("Error fetching roadmaps:", err);
+        // If error, just show sample courses
+      } finally {
+        setIsLoadingRoadmaps(false);
+      }
+    };
+
+    fetchRoadmaps();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isLoading]);
 
   // const categories = ["All", "Web Development", "Design", "Data Science", "Marketing"];
   // const levels = ["All", "Beginner", "Intermediate", "Advanced"];
 
-  // AI Course Generation Function
+  // AI Course Generation Function - Step 1: Generate roadmap with AI
   const generateAiCourses = async () => {
     if (!aiPrompt.trim()) return;
     
     setIsGenerating(true);
+    setError(null);
+    setGeneratedRoadmap(null);
     
-    // Simulate AI course generation (replace with actual AI API call)
-    setTimeout(() => {
+    try {
+      // Step 1: Call the AI service to generate a roadmap structure
+      const roadmap = await aiService.generateRoadmap(aiPrompt.trim());
+      
+      // Log the response for debugging
+      console.log("Roadmap generated:", roadmap);
+      
+      // Store the roadmap to display it to the user
+      setGeneratedRoadmap(roadmap);
+      
+      setIsGenerating(false);
+      // Don't close modal yet, keep it open to show the roadmap for user approval
+    } catch (err) {
+      setIsGenerating(false);
+      const errorMessage = err instanceof Error ? err.message : "Failed to generate roadmap. Please try again.";
+      setError(errorMessage);
+      console.error("Error generating roadmap:", err);
+    }
+  };
+
+  // Step 2: Create roadmap when user accepts
+  const acceptAndCreateRoadmap = async () => {
+    if (!generatedRoadmap || !generatedRoadmap.title || !generatedRoadmap.description) {
+      setError("Roadmap data is incomplete. Please try generating again.");
+      return;
+    }
+
+    setIsCreating(true);
+    setError(null);
+
+    try {
+      // Step 2: Create the roadmap in the backend
+      const createdRoadmap = await roadmapService.createRoadmap({
+        title: generatedRoadmap.title,
+        description: generatedRoadmap.description,
+      });
+
+      console.log("Roadmap created:", createdRoadmap);
+
+      // Step 3: Create all roadmap items
+      const roadmapItems = generatedRoadmap.items || [];
+      if (roadmapItems.length > 0 && createdRoadmap.id) {
+        try {
+          // Create all items in parallel
+          await Promise.all(
+            roadmapItems.map((item, index) =>
+              roadmapItemService.createRoadmapItem(createdRoadmap.id!, {
+                title: item.title,
+                description: item.description,
+                order: item.order || index + 1,
+                tasks: item.tasks || [],
+                documentation: item.documentation || [],
+                resources: item.resources || [],
+              })
+            )
+          );
+          console.log(`Created ${roadmapItems.length} roadmap items`);
+        } catch (itemError) {
+          console.error("Error creating roadmap items:", itemError);
+          // Don't fail the entire operation, but log the error
+          setError("Roadmap created but some items failed to save. Please try again.");
+        }
+      }
+
+      // Convert roadmap to course format and add to courses list
       const generatedCourse: Course = {
-        id: `ai-${Date.now()}`,
-        title: `${aiPrompt} Course`,
-        description: `Learn ${aiPrompt} with hands-on projects and real-world examples. This comprehensive course covers everything you need to know about ${aiPrompt}.`,
+        id: `roadmap-${createdRoadmap.id}`, // Use created roadmap ID
+        title: createdRoadmap.title || generatedRoadmap.title,
+        description: createdRoadmap.description || generatedRoadmap.description,
         instructor: "AI Assistant",
-        duration: "8 weeks",
-        level: "Beginner",
+        duration: roadmapItems.length > 0 ? `${roadmapItems.length} modules` : "8 weeks",
+        level: "Beginner" as const,
         category: "AI Generated",
         rating: 4.8,
         students: 0,
@@ -117,14 +187,29 @@ export default function Courses() {
         image: "/api/placeholder/300/200",
         icon: "🤖",
         progress: 0,
-        status: "not-started",
-        tags: [aiPrompt, "AI Generated"]
+        status: "not-started" as const,
+        tags: roadmapItems.length > 0 
+          ? roadmapItems.slice(0, 3).map(item => item.title).filter(Boolean)
+          : [aiPrompt, "AI Generated"],
+        roadmapId: createdRoadmap.id // Store the roadmap ID for navigation
       };
-      
+
       // Add generated course to the main courses array
       setCourses(prevCourses => [...prevCourses, generatedCourse]);
-      setIsGenerating(false);
-    }, 2000);
+      
+      setIsCreating(false);
+      setGeneratedRoadmap(null);
+      setAiPrompt("");
+      setIsAiModalOpen(false);
+      
+      // Optionally refresh the roadmap list to ensure consistency
+      // The course is already added above, but we could also refetch here if needed
+    } catch (err) {
+      setIsCreating(false);
+      const errorMessage = err instanceof Error ? err.message : "Failed to create roadmap. Please try again.";
+      setError(errorMessage);
+      console.error("Error creating roadmap:", err);
+    }
   };
 
   // Filter and sort courses
@@ -161,7 +246,27 @@ export default function Courses() {
     }
   }, [isLoading, user, router]);
 
-  if (isLoading) {
+  // Handle ESC key to close modal
+  useEffect(() => {
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isAiModalOpen) {
+        setIsAiModalOpen(false);
+      }
+    };
+
+    if (isAiModalOpen) {
+      document.addEventListener('keydown', handleEsc);
+      // Prevent body scroll when modal is open
+      document.body.style.overflow = 'hidden';
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleEsc);
+      document.body.style.overflow = 'unset';
+    };
+  }, [isAiModalOpen]);
+
+  if (isLoading || isLoadingRoadmaps) {
     return (
       <div className={styles.page}>
         <div className={styles.loading}>
@@ -210,7 +315,13 @@ export default function Courses() {
               />
             </div>
 
-           
+            <button 
+              className={styles.aiButton}
+              onClick={() => setIsAiModalOpen(true)}
+            >
+              <span className={styles.aiButtonIcon}>🤖</span>
+              <span>Create Course with AI</span>
+            </button>
           </div>
 
   
@@ -260,7 +371,10 @@ export default function Courses() {
                     <button 
                       className={`${styles.viewButton} ${course.status === 'in-progress' ? styles.continueButton : ''}`}
                       onClick={() => {
-                        if (course.status === 'in-progress') {
+                        // If course has a roadmap ID, navigate to course page with roadmap ID
+                        if (course.roadmapId) {
+                          router.push(`/course?roadmapId=${course.roadmapId}`);
+                        } else if (course.status === 'in-progress') {
                           router.push('/course');
                         } else {
                           // Start course
@@ -298,72 +412,188 @@ export default function Courses() {
                 </div>
               )}
             </div>
-
-            {/* AI Sidebar */}
-            <div className={`${styles.aiSidebar} ${showAiSidebar ? styles.expanded : ''}`}>
-              <div className={styles.aiSidebarHeader}>
-                <h3 className={styles.aiTitle}>Advance your knowledge!</h3>
-                {/* <button 
-                  className={styles.toggleAiButton}
-                  onClick={() => setShowAiSidebar(!showAiSidebar)}
-                >
-                  {showAiSidebar ? 'Hide' : 'Show'}
-                </button> */}
-              </div>
-              
-              {showAiSidebar && (
-                <div className={styles.aiContent}>
-                  <div className={styles.aiInfoSection}>
-                    <h4 className={styles.aiInfoTitle}>Create Your Course</h4>
-                    <p className={styles.aiInfoDescription}>
-                      Enter a topic you want to learn about and we&apos;ll generate a personalized course for you.
-                    </p>
-                    <div className={styles.aiFeatures}>
-                      <div className={styles.aiFeature}>
-                        <span className={styles.aiFeatureIcon}>🎯</span>
-                        <span className={styles.aiFeatureText}>Personalized content</span>
-                      </div>
-                      <div className={styles.aiFeature}>
-                        <span className={styles.aiFeatureIcon}>📚</span>
-                        <span className={styles.aiFeatureText}>Comprehensive learning</span>
-                      </div>
-                      <div className={styles.aiFeature}>
-                        <span className={styles.aiFeatureIcon}>⚡</span>
-                        <span className={styles.aiFeatureText}>Instant generation</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={styles.aiPromptSection}>
-                    <div className={styles.aiInputGroup}>
-                      <textarea
-                        placeholder="e.g., Machine Learning, Photography, Cooking..."
-                        value={aiPrompt}
-                        onChange={(e) => setAiPrompt(e.target.value)}
-                        className={styles.aiInput}
-                        rows={4}
-                      />
-                      <button 
-                        className={styles.generateButton}
-                        onClick={generateAiCourses}
-                        disabled={!aiPrompt.trim() || isGenerating}
-                      >
-                        {isGenerating ? 'Generating...' : 'Generate'}
-                      </button>
-                    </div>
-                  </div>
-
-                  {isGenerating && (
-                    <div className={styles.aiGenerating}>
-                      <div className={styles.aiSpinner}></div>
-                      <p className={styles.aiGeneratingText}>Generating courses...</p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
           </div>
         </main>
+
+        {/* AI Modal */}
+        {isAiModalOpen && (
+          <div className={styles.modalOverlay} onClick={() => setIsAiModalOpen(false)}>
+            <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+              <div className={styles.modalHeader}>
+                <h3 className={styles.modalTitle}>Advance your knowledge!</h3>
+                <button 
+                  className={styles.modalCloseButton}
+                  onClick={() => setIsAiModalOpen(false)}
+                  aria-label="Close modal"
+                >
+                  ×
+                </button>
+              </div>
+              
+              <div className={styles.modalBody}>
+                <div className={styles.aiInfoSection}>
+                  <h4 className={styles.aiInfoTitle}>Create Your Course</h4>
+                  <p className={styles.aiInfoDescription}>
+                    Enter a topic you want to learn about and we&apos;ll generate a personalized course for you.
+                  </p>
+                  <div className={styles.aiFeatures}>
+                    <div className={styles.aiFeature}>
+                      <span className={styles.aiFeatureIcon}>🎯</span>
+                      <span className={styles.aiFeatureText}>Personalized content</span>
+                    </div>
+                    <div className={styles.aiFeature}>
+                      <span className={styles.aiFeatureIcon}>📚</span>
+                      <span className={styles.aiFeatureText}>Comprehensive learning</span>
+                    </div>
+                    <div className={styles.aiFeature}>
+                      <span className={styles.aiFeatureIcon}>⚡</span>
+                      <span className={styles.aiFeatureText}>Instant generation</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className={styles.aiPromptSection}>
+                  {error && (
+                    <div className={styles.errorMessage}>
+                      {error}
+                    </div>
+                  )}
+                  <div className={styles.aiInputGroup}>
+                    <textarea
+                      placeholder="e.g., Machine Learning, Photography, Cooking..."
+                      value={aiPrompt}
+                      onChange={(e) => {
+                        setAiPrompt(e.target.value);
+                        setError(null);
+                      }}
+                      className={styles.aiInput}
+                      rows={4}
+                    />
+                    <button 
+                      className={styles.generateButton}
+                      onClick={generateAiCourses}
+                      disabled={!aiPrompt.trim() || isGenerating}
+                    >
+                      {isGenerating ? 'Generating...' : 'Generate'}
+                    </button>
+                  </div>
+                </div>
+
+                {isGenerating && (
+                  <div className={styles.aiGenerating}>
+                    <div className={styles.aiSpinner}></div>
+                    <p className={styles.aiGeneratingText}>Generating roadmap...</p>
+                  </div>
+                )}
+
+                {generatedRoadmap && (
+                  <div className={styles.roadmapDisplay}>
+                    <h4 className={styles.roadmapDisplayTitle}>Generated Roadmap</h4>
+                    <div className={styles.roadmapInfo}>
+                      <p><strong>Title:</strong> {generatedRoadmap.title || "N/A"}</p>
+                      <p><strong>Description:</strong> {generatedRoadmap.description || "N/A"}</p>
+                      {generatedRoadmap.items && generatedRoadmap.items.length > 0 && (
+                        <div className={styles.roadmapItems}>
+                          <p><strong>Items ({generatedRoadmap.items.length}):</strong></p>
+                          <ul className={styles.roadmapItemsList}>
+                            {generatedRoadmap.items.map((item, index: number) => (
+                              <li key={index} className={styles.roadmapItem}>
+                                {editingItemIndex === index ? (
+                                  <div className={styles.roadmapItemEdit}>
+                                    <input
+                                      type="text"
+                                      value={editedItem?.title || ""}
+                                      onChange={(e) => setEditedItem({ ...editedItem!, title: e.target.value })}
+                                      className={styles.roadmapItemInput}
+                                      placeholder="Item title"
+                                    />
+                                    <textarea
+                                      value={editedItem?.description || ""}
+                                      onChange={(e) => setEditedItem({ ...editedItem!, description: e.target.value })}
+                                      className={styles.roadmapItemTextarea}
+                                      placeholder="Item description"
+                                      rows={3}
+                                    />
+                                    <div className={styles.roadmapItemEditActions}>
+                                      <button
+                                        className={styles.saveItemButton}
+                                        onClick={() => {
+                                          if (editedItem && generatedRoadmap.items) {
+                                            const updatedItems = [...generatedRoadmap.items];
+                                            updatedItems[index] = editedItem;
+                                            setGeneratedRoadmap({ ...generatedRoadmap, items: updatedItems });
+                                            setEditingItemIndex(null);
+                                            setEditedItem(null);
+                                          }
+                                        }}
+                                      >
+                                        Save
+                                      </button>
+                                      <button
+                                        className={styles.cancelItemButton}
+                                        onClick={() => {
+                                          setEditingItemIndex(null);
+                                          setEditedItem(null);
+                                        }}
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <div className={styles.roadmapItemContent}>
+                                      <strong>{item.title || `Item ${index + 1}`}</strong>
+                                      {item.description && <p>{item.description}</p>}
+                                      {item.order && <span className={styles.roadmapOrder}>Order: {item.order}</span>}
+                                    </div>
+                                    <button
+                                      className={styles.editItemButton}
+                                      onClick={() => {
+                                        setEditingItemIndex(index);
+                                        setEditedItem({ ...item });
+                                      }}
+                                    >
+                                      Edit
+                                    </button>
+                                  </>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                    <div className={styles.roadmapActions}>
+                      <button 
+                        className={styles.acceptButton}
+                        onClick={acceptAndCreateRoadmap}
+                        disabled={isCreating}
+                      >
+                        {isCreating ? "Creating..." : "Accept & Create Roadmap"}
+                      </button>
+                      <button 
+                        className={styles.rejectButton}
+                        onClick={() => {
+                          setGeneratedRoadmap(null);
+                          setError(null);
+                        }}
+                        disabled={isCreating}
+                      >
+                        Regenerate
+                      </button>
+                    </div>
+                    {error && (
+                      <div className={styles.errorMessage} style={{ marginTop: "1rem" }}>
+                        {error}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

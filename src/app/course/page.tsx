@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import styles from "./course.module.css";
 import { useAuth } from "../../hooks/useAuth";
+import { roadmapService, GeneratedRoadmap } from "../../services/api";
 
 
 interface CourseProgress {
@@ -15,9 +16,29 @@ interface CourseProgress {
   resources: { solved: number; total: number };
 }
 
+interface RoadmapStep {
+  title: string;
+  description: string;
+  order: number;
+  status: 'completed' | 'current' | 'upcoming';
+  icon: string;
+  tasks: Array<{ title: string; description: string }>;
+  documentation: Array<{ title: string; link: string }>;
+  resources: Array<{ title: string; link: string }>;
+}
+
+interface TransformedRoadmapData {
+  title: string;
+  description: string;
+  items: RoadmapStep[];
+}
+
 export default function CourseDetails() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, isLoading } = useAuth();
+  const roadmapId = searchParams.get('roadmapId');
+
   const [courseProgress] = useState<CourseProgress>({
     solved: 150,
     total: 335,
@@ -27,9 +48,38 @@ export default function CourseDetails() {
 
   const [selectedRoadmapStep, setSelectedRoadmapStep] = useState<number | null>(null);
   const [completedTasks, setCompletedTasks] = useState<Set<string>>(new Set());
+  const [roadmapData, setRoadmapData] = useState<GeneratedRoadmap | null>(null);
+  const [isLoadingRoadmap, setIsLoadingRoadmap] = useState(false);
+  const [roadmapError, setRoadmapError] = useState<string | null>(null);
 
-  // Backend response data structure
-  const roadmapData = {
+  // Fetch roadmap data from backend using getRoadmapById (includes items)
+  useEffect(() => {
+    const fetchRoadmapData = async () => {
+      if (!roadmapId || !user || isLoading) {
+        return;
+      }
+
+      setIsLoadingRoadmap(true);
+      setRoadmapError(null);
+
+      try {
+        // Fetch roadmap by ID - this endpoint should return roadmap with items included
+        const roadmap = await roadmapService.getRoadmapById(parseInt(roadmapId));
+        console.log("Fetched roadmap with items:", roadmap);
+        setRoadmapData(roadmap);
+      } catch (err) {
+        console.error("Error fetching roadmap data:", err);
+        setRoadmapError(err instanceof Error ? err.message : "Failed to load roadmap");
+      } finally {
+        setIsLoadingRoadmap(false);
+      }
+    };
+
+    fetchRoadmapData();
+  }, [roadmapId, user, isLoading]);
+
+  // Fallback data for when no roadmap ID is provided
+  const fallbackRoadmapData: TransformedRoadmapData = {
     title: "React Development Roadmap",
     description: "A comprehensive learning path for mastering React Development, focusing on building dynamic web applications with hands-on tasks, relevant documentation, and useful resources.",
     items: [
@@ -268,7 +318,39 @@ export default function CourseDetails() {
     ]
   };
 
-  const currentStep = selectedRoadmapStep !== null ? roadmapData.items[selectedRoadmapStep] : roadmapData.items.find(item => item.status === 'current') || roadmapData.items[0];
+  // Transform backend data to UI format
+  // Get items from roadmapData (which should include items in the response from getRoadmapById)
+  const roadmapItems = roadmapData?.items || [];
+  const transformedRoadmapData: TransformedRoadmapData | null = roadmapData ? {
+    title: roadmapData.title || "Untitled Roadmap",
+    description: roadmapData.description || "",
+    items: roadmapItems
+      .sort((a, b) => a.order - b.order)
+      .map((item, index): RoadmapStep => ({
+        title: item.title,
+        description: item.description,
+        order: item.order,
+        status: index === 0 ? 'current' as const : 'upcoming' as const,
+        icon: index === 0 ? '⚛️' : index === 1 ? '🔄' : index === 2 ? '🎯' : '📚',
+        tasks: item.tasks || [], // Use tasks from backend if available
+        documentation: item.documentation || [], // Use documentation from backend if available
+        resources: item.resources || [] // Use resources from backend if available
+      }))
+  } : null;
+
+  // Use transformed data if available, otherwise fallback only if no roadmapId
+  const displayRoadmapData: TransformedRoadmapData = transformedRoadmapData || (roadmapId ? {
+    title: "Loading...",
+    description: "Loading roadmap data...",
+    items: []
+  } : fallbackRoadmapData);
+
+  // Get current step safely
+  const currentStep: RoadmapStep | undefined = displayRoadmapData.items.length > 0
+    ? (selectedRoadmapStep !== null && displayRoadmapData.items[selectedRoadmapStep]
+      ? displayRoadmapData.items[selectedRoadmapStep]
+      : displayRoadmapData.items.find(item => item.status === 'current') || displayRoadmapData.items[0])
+    : undefined;
 
   // Function to toggle task completion
   const toggleTaskCompletion = (stepIndex: number, taskIndex: number) => {
@@ -292,7 +374,7 @@ export default function CourseDetails() {
   }, [isLoading, user, router]);
 
 
-  if (isLoading) {
+  if (isLoading || isLoadingRoadmap) {
     return (
       <div className={styles.page}>
         <div className={styles.loading}>
@@ -306,6 +388,40 @@ export default function CourseDetails() {
     return null;
   }
 
+  if (roadmapError) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.mainContent}>
+          <Header 
+            title="Error" 
+            user={user}
+            breadcrumb={[
+              { label: "Courses", href: "/courses" }
+            ]}
+          />
+          <main className={styles.content}>
+            <div style={{ padding: "2rem", textAlign: "center" }}>
+              <p style={{ color: "#dc2626", marginBottom: "1rem" }}>{roadmapError}</p>
+              <button 
+                onClick={() => router.push('/courses')}
+                style={{
+                  padding: "0.75rem 1.5rem",
+                  background: "#3b82f6",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "0.5rem",
+                  cursor: "pointer"
+                }}
+              >
+                Back to Courses
+              </button>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.page}>
       {/* Sidebar */}
@@ -315,11 +431,11 @@ export default function CourseDetails() {
       <div className={styles.mainContent}>
         {/* Header */}
         <Header 
-          title="JavaScript Fundamentals" 
+          title={displayRoadmapData.title} 
           user={user}
           breadcrumb={[
-            { label: "Courses", href: "/home" },
-            { label: "JavaScript Fundamentals" }
+            { label: "Courses", href: "/courses" },
+            { label: displayRoadmapData.title }
           ]}
         />
 
@@ -403,7 +519,7 @@ export default function CourseDetails() {
               <section className={styles.roadmapSection}>
                 <h3 className={styles.sectionTitle}>Learning Roadmap</h3>
                 <div className={styles.roadmapTimeline}>
-                  {roadmapData.items.map((step, index) => (
+                  {displayRoadmapData.items.map((step: RoadmapStep, index: number) => (
                     <div 
                       key={step.order}
                       className={`${styles.roadmapItem} ${styles[step.status]} ${selectedRoadmapStep === index ? styles.selected : ''}`}
@@ -428,42 +544,45 @@ export default function CourseDetails() {
             {/* Right Column - Current Learning Step */}
             <div className={styles.rightColumn}>
               <section className={styles.currentStepSection}>
-                <div className={styles.stepHeader}>
-                  <div className={styles.stepIcon}>{currentStep.icon}</div>
-                  <div className={styles.stepInfo}>
-                    <h3 className={styles.stepTitle}>{currentStep.title}</h3>
-                    <p className={styles.stepDescription}>{currentStep.description}</p>
-                    <div className={styles.stepProgress}>
-                      <div className={styles.progressBar}>
-                        <div 
-                          className={styles.progressFill}
-                          style={{ width: `${(currentStep.tasks.length / currentStep.tasks.length) * 100}%` }}
-                        ></div>
+                {currentStep ? (
+                  <>
+                    <div className={styles.stepHeader}>
+                      <div className={styles.stepIcon}>{currentStep.icon}</div>
+                      <div className={styles.stepInfo}>
+                        <h3 className={styles.stepTitle}>{currentStep.title}</h3>
+                        <p className={styles.stepDescription}>{currentStep.description}</p>
+                        <div className={styles.stepProgress}>
+                          <div className={styles.progressBar}>
+                            <div 
+                              className={styles.progressFill}
+                              style={{ width: currentStep.tasks.length > 0 ? `${(completedTasks.size / currentStep.tasks.length) * 100}%` : '0%' }}
+                            ></div>
+                          </div>
+                          <span className={styles.progressText}>
+                            {currentStep.tasks.length > 0 ? `${completedTasks.size} / ${currentStep.tasks.length} tasks` : 'No tasks yet'}
+                          </span>
+                        </div>
                       </div>
-                      <span className={styles.progressText}>
-                        {currentStep.tasks.length} tasks
-                      </span>
                     </div>
-                    </div>
-                  </div>
                   
-                <div className={styles.stepContent}>
-                  <div className={styles.tasksSection}>
-                    <h4 className={styles.contentTitle}>Tasks to Complete</h4>
-                    <div className={styles.tasksList}>
-                      {currentStep.tasks.map((task, index) => {
-                        const stepIndex = selectedRoadmapStep !== null ? selectedRoadmapStep : roadmapData.items.findIndex(item => item.status === 'current');
-                        const taskId = `${stepIndex}-${index}`;
-                        const isCompleted = completedTasks.has(taskId);
-                        const isCurrentStep = currentStep.status === 'current';
-                        const isCompletedStep = currentStep.status === 'completed';
-                        const canToggle = isCurrentStep || isCompletedStep;
-                        
-                        return (
-                          <div key={index} className={`${styles.taskItem} ${isCompleted ? styles.taskCompleted : ''} ${!canToggle ? styles.taskDisabled : ''}`}>
-                            <button 
-                              className={`${styles.taskCheckbox} ${!canToggle ? styles.taskCheckboxDisabled : ''}`}
-                              onClick={() => canToggle && toggleTaskCompletion(stepIndex, index)}
+                    <div className={styles.stepContent}>
+                      <div className={styles.tasksSection}>
+                        <h4 className={styles.contentTitle}>Tasks to Complete</h4>
+                        {currentStep.tasks.length > 0 ? (
+                          <div className={styles.tasksList}>
+                            {currentStep.tasks.map((task: { title: string; description: string }, taskIndex: number) => {
+                        const stepIndex = selectedRoadmapStep !== null ? selectedRoadmapStep : displayRoadmapData.items.findIndex((item: RoadmapStep) => item.status === 'current');
+                              const taskId = `${stepIndex}-${taskIndex}`;
+                              const isCompleted = completedTasks.has(taskId);
+                              const isCurrentStep = currentStep.status === 'current';
+                              const isCompletedStep = currentStep.status === 'completed';
+                              const canToggle = isCurrentStep || isCompletedStep;
+                              
+                              return (
+                                <div key={taskIndex} className={`${styles.taskItem} ${isCompleted ? styles.taskCompleted : ''} ${!canToggle ? styles.taskDisabled : ''}`}>
+                                  <button 
+                                    className={`${styles.taskCheckbox} ${!canToggle ? styles.taskCheckboxDisabled : ''}`}
+                                    onClick={() => canToggle && toggleTaskCompletion(stepIndex, taskIndex)}
                               disabled={!canToggle}
                               aria-label={canToggle ? (isCompleted ? 'Mark as incomplete' : 'Mark as complete') : 'Task not available yet'}
                             >
@@ -478,15 +597,19 @@ export default function CourseDetails() {
                               </span>
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                  
-                  <div className={styles.documentationSection}>
-                    <h4 className={styles.contentTitle}>Documentation</h4>
-                <div className={styles.docList}>
-                      {currentStep.documentation.map((doc, index) => (
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <p style={{ color: '#6b7280', fontStyle: 'italic', padding: '1rem' }}>No tasks available for this step yet.</p>
+                        )}
+                      </div>
+                      
+                      <div className={styles.documentationSection}>
+                        <h4 className={styles.contentTitle}>Documentation</h4>
+                        {currentStep.documentation.length > 0 ? (
+                          <div className={styles.docList}>
+                            {currentStep.documentation.map((doc: { title: string; link: string }, index: number) => (
                         <div key={index} className={styles.docItem}>
                     <div className={styles.docIcon}>📖</div>
                     <div className={styles.docInfo}>
@@ -495,15 +618,19 @@ export default function CourseDetails() {
                               View Documentation →
                             </a>
                   </div>
-                </div>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className={styles.resourcesSection}>
-                    <h4 className={styles.contentTitle}>Additional Resources</h4>
-                    <div className={styles.resourcesList}>
-                      {currentStep.resources.map((resource, index) => (
+                        </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p style={{ color: '#6b7280', fontStyle: 'italic', padding: '1rem' }}>No documentation available for this step yet.</p>
+                        )}
+                      </div>
+                      
+                      <div className={styles.resourcesSection}>
+                        <h4 className={styles.contentTitle}>Additional Resources</h4>
+                        {currentStep.resources.length > 0 ? (
+                          <div className={styles.resourcesList}>
+                            {currentStep.resources.map((resource: { title: string; link: string }, index: number) => (
                         <div key={index} className={styles.resourceItem}>
                           <div className={styles.resourceIcon}>🔗</div>
                           <div className={styles.resourceInfo}>
@@ -513,12 +640,20 @@ export default function CourseDetails() {
                             </a>
                     </div>
                   </div>
-                      ))}
-                    </div>
-                  </div>
-                  
+                            ))}
+                          </div>
+                        ) : (
+                          <p style={{ color: '#6b7280', fontStyle: 'italic', padding: '1rem' }}>No additional resources available for this step yet.</p>
+                        )}
+                      </div>
                  
-                </div>
+                    </div>
+                  </>
+                ) : (
+                  <div style={{ padding: "2rem", textAlign: "center", color: "#6b7280" }}>
+                    <p>No roadmap steps available yet.</p>
+                  </div>
+                )}
               </section>
             </div>
           </div>
