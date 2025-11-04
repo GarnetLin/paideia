@@ -169,18 +169,23 @@ export interface RoadmapItem {
   title: string;
   description: string;
   order: number;
+  completed?: boolean;
 }
 
 export interface RoadmapItemWithContent extends RoadmapItem {
-  tasks?: Array<{ title: string; description: string }>;
-  documentation?: Array<{ title: string; link: string }>;
-  resources?: Array<{ title: string; link: string }>;
+  tasks?: Array<{ title: string; description: string; completed?: boolean }>;
+  documentation?: Array<{ title: string; link: string; completed?: boolean }>;
+  resources?: Array<{ title: string; link: string; completed?: boolean }>;
 }
 
 export interface UpdateRoadmapItemData {
   title?: string;
   description?: string;
   order?: number;
+  completed?: boolean;
+  tasks?: Array<{ title: string; description: string; completed?: boolean }>;
+  documentation?: Array<{ title: string; link: string; completed?: boolean }>;
+  resources?: Array<{ title: string; link: string; completed?: boolean }>;
 }
 
 export interface GeneratedRoadmap {
