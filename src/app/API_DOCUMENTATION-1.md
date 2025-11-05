@@ -1,347 +1,467 @@
-# 🚀 Skill Foundation API Documentation
-
-## Base URL
-```
-http://localhost:3001
-```
-
-## 🔐 Authentication
-
-### 1. Register User
-**POST** `/auth/register`
-
-**Request Body:**
-```json
 {
-  "username": "john_doe",
-  "email": "john@example.com",
-  "password": "password123"
-}
-```
-
-**Validation Rules:**
-- `username`: Minimum 3 characters
-- `email`: Must be a valid email format
-- `password`: Minimum 6 characters
-
-**Response:**
-```json
-{
-  "user": {
-    "id": "ae7125cf-0a60-45e5-a75a-6335514dbfe9",
-    "username": "john_doe",
-    "email": "john@example.com",
-    "profilePicture": null,
-    "bio": null,
-    "skills": null,
-    "createdAt": "2024-01-01T00:00:00.000Z"
+  "info": {
+    "name": "Skill Foundation API",
+    "description": "Complete API collection for Skill Foundation platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-}
-```
-
-### 2. Login User
-**POST** `/auth/login`
-
-**Request Body:**
-```json
-{
-  "email": "john@example.com",
-  "password": "password123"
-}
-```
-
-**Response:**
-```json
-{
-  "user": {
-    "id": "ae7125cf-0a60-45e5-a75a-6335514dbfe9",
-    "username": "john_doe",
-    "email": "john@example.com",
-    "profilePicture": null,
-    "bio": null,
-    "skills": null,
-    "createdAt": "2024-01-01T00:00:00.000Z"
-  },
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-}
-```
-
-### 3. Reset Password
-**POST** `/auth/reset-password`
-
-**Request Body:**
-```json
-{
-  "email": "john@example.com"
-}
-```
-
-**Response:**
-```json
-{
-  "message": "New password sent to your email"
-}
-```
-
-**Note:** A new password will be generated and sent to the user's email address. The user should change this password after logging in.
-
-## 👤 User Management
-
-### 4. Get All Users (admin app)
-**GET** `/user/get-all-users`
-
-**Response:**
-```json
-[
-  {
-    "id": "ae7125cf-0a60-45e5-a75a-6335514dbfe9",
-    "username": "john_doe",
-    "email": "john@example.com",
-    "profilePicture": null,
-    "bio": "Full-stack developer with 5 years of experience",
-    "skills": ["JavaScript", "React", "Node.js", "PostgreSQL"],
-    "createdAt": "2024-01-01T00:00:00.000Z"
-  }
-]
-```
-
-### 5. Get User by ID (admin app)
-**GET** `/user/get-user/:id`
-
-**Parameters:**
-- `id` (string) - User UUID
-
-**Response:**
-```json
-{
-  "id": "ae7125cf-0a60-45e5-a75a-6335514dbfe9",
-  "username": "john_doe",
-  "email": "john@example.com",
-  "profilePicture": "https://example.com/avatar.jpg",
-  "bio": "Full-stack developer with 5 years of experience",
-  "skills": ["JavaScript", "React", "Node.js", "PostgreSQL"],
-  "createdAt": "2024-01-01T00:00:00.000Z"
-}
-```
-
-### 6. Get Current User (Protected)
-**GET** `/user/get-me`
-
-**Headers:**
-```
-Authorization: Bearer <your-jwt-token>
-```
-
-**Response:**
-```json
-{
-  "id": "ae7125cf-0a60-45e5-a75a-6335514dbfe9",
-  "username": "john_doe",
-  "email": "john@example.com",
-  "profilePicture": "https://example.com/avatar.jpg",
-  "bio": "Full-stack developer with 5 years of experience",
-  "skills": ["JavaScript", "React", "Node.js", "PostgreSQL"],
-  "createdAt": "2024-01-01T00:00:00.000Z"
-}
-```
-
-### 7. Update Current User Profile (Protected)
-**PATCH** `/user/update-me`
-
-**Headers:**
-```
-Authorization: Bearer <your-jwt-token>
-Content-Type: application/json
-```
-
-**Request Body (All fields are optional):**
-```json
-{
-  "username": "new_username",
-  "email": "newemail@example.com",
-  "profilePicture": "https://example.com/new-avatar.jpg",
-  "bio": "Updated bio description",
-  "skills": ["JavaScript", "TypeScript", "React", "Node.js", "Docker"]
-}
-```
-
-**Examples of partial updates:**
-
-Update only bio:
-```json
-{
-  "bio": "I'm a passionate developer who loves creating amazing web applications"
-}
-```
-
-Update only skills:
-```json
-{
-  "skills": ["React", "Vue.js", "CSS", "Figma"]
-}
-```
-
-Update username and profile picture:
-```json
-{
-  "username": "john_developer",
-  "profilePicture": "https://example.com/avatar.jpg"
-}
-```
-
-**Response:**
-```json
-{
-  "affected": 1,
-  "generatedMaps": [],
-  "raw": []
-}
-```
-
-**Validation Rules:**
-- `username`: Minimum 3 characters (optional)
-- `email`: Must be a valid email format (optional)
-- `profilePicture`: String (optional)
-- `bio`: String (optional)
-- `skills`: Array of strings (optional)
-
-### 8. Delete Current User Account (Protected)
-**DELETE** `/user/delete-me`
-
-**Headers:**
-```
-Authorization: Bearer <your-jwt-token>
-```
-
-**Response:**
-```json
-{
-  "message": "User deleted successfully"
-}
-```
-
-**Note:** This action is irreversible. The user account and all associated data will be permanently deleted.
-
-## 📊 Roadmap (Coming Soon)
-**GET** `/roadmap`
-*Endpoints will be added when roadmap functionality is implemented*
-
-## 📈 Progress (Coming Soon)
-**GET** `/progress`
-*Endpoints will be added when progress functionality is implemented*
-
-## 🤖 AI (Coming Soon)
-**GET** `/ai`
-*Endpoints will be added when AI functionality is implemented*
-
-## 🔧 Error Responses
-
-### 400 Bad Request
-```json
-{
-  "statusCode": 400,
-  "message": "Username or email already exists",
-  "error": "Bad Request"
-}
-```
-
-### 401 Unauthorized
-```json
-{
-  "statusCode": 401,
-  "message": "Invalid credentials",
-  "error": "Unauthorized"
-}
-```
-
-### 404 Not Found
-```json
-{
-  "statusCode": 404,
-  "message": "User not found",
-  "error": "Not Found"
-}
-```
-
-### 422 Unprocessable Entity (Validation Error)
-```json
-{
-  "statusCode": 422,
-  "message": [
-    "username must be longer than or equal to 3 characters",
-    "email must be an email"
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
   ],
-  "error": "Unprocessable Entity"
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john_doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/reset-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "reset-password"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👤 User Management",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/user/get-all-users",
+              "host": ["{{base_url}}"],
+              "path": ["user", "get-all-users"]
+            }
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/user/get-user/ae7125cf-0a60-45e5-a75a-6335514dbfe9",
+              "host": ["{{base_url}}"],
+              "path": ["user", "get-user", "ae7125cf-0a60-45e5-a75a-6335514dbfe9"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user/get-me",
+              "host": ["{{base_url}}"],
+              "path": ["user", "get-me"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"new_username\",\n  \"bio\": \"I'm a passionate developer\",\n  \"skills\": [\"JavaScript\", \"React\", \"Node.js\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/user/update-me",
+              "host": ["{{base_url}}"],
+              "path": ["user", "update-me"]
+            }
+          }
+        },
+        {
+          "name": "Delete Account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user/delete-me",
+              "host": ["{{base_url}}"],
+              "path": ["user", "delete-me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🗺️ Roadmap Management",
+      "item": [
+        {
+          "name": "Create Roadmap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Frontend Development\",\n  \"description\": \"Learn modern frontend technologies\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roadmap/create",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "create"]
+            }
+          }
+        },
+        {
+          "name": "Get All My Roadmaps",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roadmap/my",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "my"]
+            }
+          }
+        },
+        {
+          "name": "Get Roadmap by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roadmap/1",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Roadmap",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Frontend Development\",\n  \"description\": \"Updated description\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roadmap/1",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Roadmap",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roadmap/1",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Roadmap Items",
+      "item": [
+        {
+          "name": "Create Roadmap Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"HTML & CSS Basics\",\n  \"description\": \"Learn the fundamentals of web markup\",\n  \"order\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roadmap/1/items",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "1", "items"]
+            }
+          }
+        },
+        {
+          "name": "Get All Roadmap Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roadmap/1/items",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "1", "items"]
+            }
+          }
+        },
+        {
+          "name": "Get Roadmap Item by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roadmap/items/1",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "items", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Roadmap Item",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated HTML & CSS\",\n  \"order\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/roadmap/items/1",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "items", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Roadmap Item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/roadmap/items/1",
+              "host": ["{{base_url}}"],
+              "path": ["roadmap", "items", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🤖 AI Generation",
+      "item": [
+        {
+          "name": "Generate Roadmap with AI",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"React Development\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ai/generate-roadmap",
+              "host": ["{{base_url}}"],
+              "path": ["ai", "generate-roadmap"]
+            }
+          }
+        },
+        {
+          "name": "Generate Python Roadmap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Python Programming\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ai/generate-roadmap",
+              "host": ["{{base_url}}"],
+              "path": ["ai", "generate-roadmap"]
+            }
+          }
+        },
+        {
+          "name": "Generate Machine Learning Roadmap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Machine Learning\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ai/generate-roadmap",
+              "host": ["{{base_url}}"],
+              "path": ["ai", "generate-roadmap"]
+            }
+          }
+        }
+      ]
+    }
+  ]
 }
-```
-
-## 📝 Postman Collection Setup
-
-### Environment Variables
-Create a new environment in Postman with these variables:
-
-```
-base_url: http://localhost:3001
-token: {{jwt_token_from_login}}
-```
-
-### Headers for Protected Routes
-For routes that require authentication, add this header:
-```
-Authorization: Bearer {{token}}
-```
-
-## 🧪 Testing Workflow
-
-1. **Register a new user** using `/auth/register`
-2. **Login** using `/auth/login` and save the token
-3. **Get your profile** using `/user/get-me`
-4. **Update your profile** using `/user/update-me` (try partial updates)
-5. **Test password reset** using `/auth/reset-password`
-6. **Delete your account** using `/user/delete-me` (if needed)
-
-## 📋 User Profile Fields
-
-### Required Fields (Registration)
-- `username`: Unique username (min 3 characters)
-- `email`: Valid email address (unique)
-- `password`: Password (min 6 characters)
-
-### Optional Fields (Can be updated later)
-- `profilePicture`: URL to profile image
-- `bio`: Text description of the user
-- `skills`: Array of skill strings
-
-## 🔒 Security Features
-
-- **JWT Authentication**: All protected routes require valid JWT token
-- **Self-service only**: Users can only update/delete their own accounts
-- **Password hashing**: Passwords are securely hashed using bcrypt
-- **Email validation**: All email fields are validated
-- **Input validation**: All inputs are validated using class-validator
-
-## 📧 Email Configuration
-
-The API supports email sending for password reset functionality. Configure these environment variables:
-
-```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_app_password
-SMTP_FROM=your_email@gmail.com
-```
-
-## 🚀 Development Setup
-
-1. **Install dependencies**: `npm install`
-2. **Set up environment variables**: Create `.env` file
-3. **Start development server**: `npm run start:dev`
-4. **Build for production**: `npm run build`
-5. **Start production server**: `npm run start:prod`
-
----
-
-**Note:** Replace `http://localhost:3001` with your actual deployment URL when deploying to production.

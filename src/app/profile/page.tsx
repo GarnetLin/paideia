@@ -40,6 +40,7 @@ export default function Profile() {
           router.push("/");
           return;
         }
+        console.log(token)
 
         // Try to fetch fresh user data from API
         const userData = await userService.getCurrentUser();

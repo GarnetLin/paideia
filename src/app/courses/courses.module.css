@@ -56,13 +56,13 @@
 /* Content Layout */
 .contentLayout {
   display: flex;
+  flex-direction: column;
   gap: 2rem;
   align-items: flex-start;
 }
 
 .mainContentArea {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
 }
 
 /* Filters Section */
@@ -73,11 +73,14 @@
   border: 1px solid #e5e7eb;
   margin-bottom: 2rem;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
 .searchBar {
   position: relative;
-  margin-bottom: 1rem;
+  flex: 1;
 }
 
 .searchIcon {
@@ -438,6 +441,10 @@
   .courseGrid {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   }
+
+  .contentLayout {
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 768px) {
@@ -487,70 +494,134 @@
   }
 }
 
-/* AI Sidebar */
-.aiSidebar {
-  width: 350px;
+/* AI Button */
+.aiButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.aiButton:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.aiButtonIcon {
+  font-size: 1.125rem;
+}
+
+/* Modal Styles */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modalContent {
   background: #fff;
   border-radius: 1rem;
   border: 1px solid #e5e7eb;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  position: sticky;
-  top: 2rem;
-  max-height: calc(100vh - 4rem);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
   overflow-y: auto;
-  transition: all 0.3s ease;
+  animation: slideUp 0.3s ease;
 }
 
-.aiSidebar.expanded {
-  height: calc(90vh - 4rem);
-  min-height: 600px;
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
-.aiSidebarHeader {
+.modalHeader {
   padding: 1.5rem;
   border-bottom: 1px solid #e5e7eb;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 10;
 }
 
-.aiTitle {
+.modalTitle {
   font-size: 1.125rem;
   font-weight: 600;
   color: #111827;
   margin: 0;
 }
 
-.toggleAiButton {
-  padding: 0.5rem 1rem;
-  background: #f3f4f6;
-  color: #374151;
+.modalCloseButton {
+  background: none;
   border: none;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 2rem;
+  color: #6b7280;
   cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
   transition: all 0.2s ease;
-  margin-bottom: 1rem;
+  line-height: 1;
 }
 
-.toggleAiButton:hover {
-  background: #e5e7eb;
+.modalCloseButton:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.modalBody {
+  padding: 1.5rem;
 }
 
 .aiContent {
-  padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  height: 90%;
-  position: relative;
+  gap: 1.5rem;
 }
 
 .aiInfoSection {
-  margin-bottom: 2rem;
-  flex: 1;
-  overflow-y: auto;
-  padding-right: 0.5rem;
+  margin-bottom: 0;
 }
 
 .aiInfoTitle {
@@ -592,12 +663,8 @@
 }
 
 .aiPromptSection {
-  position: sticky;
-  bottom: 0;
-  background: #fff;
-  padding: 1rem 0 0 0;
+  padding-top: 1rem;
   border-top: 1px solid #e5e7eb;
-  margin-top: 1rem;
 }
 
 .aiLabel {
@@ -686,22 +753,263 @@
   margin: 0;
 }
 
-
-/* Responsive AI Sidebar */
-@media (max-width: 1200px) {
-  .aiSidebar {
-    width: 300px;
-  }
+.errorMessage {
+  padding: 0.75rem 1rem;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 0.5rem;
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+  line-height: 1.5;
 }
 
-@media (max-width: 1024px) {
-  .contentLayout {
+.roadmapDisplay {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.roadmapDisplayTitle {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 1rem 0;
+}
+
+.roadmapInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.roadmapInfo p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #374151;
+  line-height: 1.5;
+}
+
+.roadmapInfo strong {
+  color: #111827;
+  font-weight: 600;
+}
+
+.roadmapItems {
+  margin-top: 0.5rem;
+}
+
+.roadmapItemsList {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.roadmapItem {
+  padding: 0.75rem;
+  background: #f9fafb;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.roadmapItemContent {
+  flex: 1;
+}
+
+.roadmapItem strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #111827;
+}
+
+.roadmapItem p {
+  margin: 0.25rem 0;
+  font-size: 0.8125rem;
+  color: #6b7280;
+}
+
+.roadmapOrder {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  background: #e5e7eb;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.editItemButton {
+  padding: 0.5rem 1rem;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.editItemButton:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+}
+
+.roadmapItemEdit {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.roadmapItemInput,
+.roadmapItemTextarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  color: #111827;
+  background: #fff;
+  transition: all 0.2s ease;
+}
+
+.roadmapItemInput:focus,
+.roadmapItemTextarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.roadmapItemTextarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.roadmapItemEditActions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.saveItemButton {
+  padding: 0.5rem 1rem;
+  background: #10b981;
+  color: #fff;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.saveItemButton:hover {
+  background: #059669;
+}
+
+.cancelItemButton {
+  padding: 0.5rem 1rem;
+  background: #f3f4f6;
+  color: #374151;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancelItemButton:hover {
+  background: #e5e7eb;
+}
+
+.roadmapActions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.acceptButton {
+  flex: 1;
+  padding: 0.75rem 1.5rem;
+  background: #10b981;
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.acceptButton:hover:not(:disabled) {
+  background: #059669;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.acceptButton:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.rejectButton {
+  flex: 1;
+  padding: 0.75rem 1.5rem;
+  background: #f3f4f6;
+  color: #374151;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.rejectButton:hover:not(:disabled) {
+  background: #e5e7eb;
+  transform: translateY(-1px);
+}
+
+.rejectButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* Responsive Modal */
+@media (max-width: 768px) {
+  .filtersSection {
     flex-direction: column;
+    align-items: stretch;
   }
-  
-  .aiSidebar {
+
+  .aiButton {
     width: 100%;
-    position: static;
-    max-height: none;
+    justify-content: center;
+  }
+
+  .modalContent {
+    max-width: 100%;
+    margin: 0;
+    border-radius: 1rem 1rem 0 0;
+    max-height: 95vh;
+  }
+
+  .modalOverlay {
+    padding: 0;
+    align-items: flex-end;
   }
 }
