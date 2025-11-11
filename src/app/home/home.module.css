@@ -1,7 +1,8 @@
 .page {
   min-height: 100vh;
   background-color: #f8fafc;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
+    "Ubuntu", "Cantarell", sans-serif;
   display: flex;
 }
 
@@ -31,8 +32,12 @@
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* Sidebar */
@@ -226,7 +231,6 @@
   cursor: pointer;
 }
 
-
 .notificationBadge {
   position: absolute;
   top: -5px;
@@ -402,6 +406,29 @@
   border-radius: 0.75rem;
   border: 1px solid #e5e7eb;
   overflow: hidden;
+}
+
+.tableBody {
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.tableBody::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tableBody::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 9999px;
+}
+
+.tableBody::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 9999px;
+}
+
+.tableBody:hover::-webkit-scrollbar-thumb {
+  background: #9ca3af;
 }
 
 .tableHeader {
@@ -603,7 +630,6 @@
   font-style: italic;
 }
 
-
 .taskArrow {
   color: #6b7280;
   font-size: 0.875rem;
@@ -722,7 +748,7 @@
   .contentGrid {
     grid-template-columns: 1fr;
   }
-  
+
   .rightColumn {
     order: -1;
   }
@@ -732,29 +758,29 @@
   .page {
     flex-direction: column;
   }
-  
+
   .sidebar {
     width: 100%;
     position: relative;
     height: auto;
   }
-  
+
   .mainContent {
     margin-left: 0;
   }
-  
+
   .header {
     padding: 1rem;
   }
-  
+
   .content {
     padding: 1rem;
   }
-  
+
   .overviewCards {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }
-  
+
   .recommendedCards {
     grid-template-columns: 1fr;
   }

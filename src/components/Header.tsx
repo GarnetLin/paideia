@@ -8,6 +8,7 @@ interface User {
   id: string;
   username: string;
   email: string;
+  profilePicture?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -23,21 +24,21 @@ interface HeaderProps {
   notificationCount?: number;
 }
 
-export default function Header({ 
-  title, 
-  user, 
-  breadcrumb, 
-  showNotifications = true, 
-  notificationCount = 2 
+export default function Header({
+  title,
+  user,
+  breadcrumb,
+  showNotifications = true,
+  notificationCount = 2,
 }: HeaderProps) {
   const router = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    router.push('/');
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    router.push("/");
   };
 
   const handleProfileClick = () => {
@@ -46,20 +47,23 @@ export default function Header({
 
   const handleSettingsClick = () => {
     setIsDropdownOpen(false);
-    router.push('/profile');
+    router.push("/profile");
   };
 
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsDropdownOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
@@ -71,7 +75,7 @@ export default function Header({
             {breadcrumb.map((item, index) => (
               <div key={index} className={styles.breadcrumbItem}>
                 {item.href ? (
-                  <button 
+                  <button
                     onClick={() => router.push(item.href!)}
                     className={styles.breadcrumbLink}
                   >
@@ -89,26 +93,49 @@ export default function Header({
         )}
         <h2 className={styles.pageTitle}>{title}</h2>
       </div>
-      
+
       <div className={styles.headerRight}>
-       
-        
-        <div className={styles.userProfile} onClick={handleProfileClick} ref={dropdownRef}>
+        <div
+          className={styles.userProfile}
+          onClick={handleProfileClick}
+          ref={dropdownRef}
+        >
           <div className={styles.profilePicture}>
-            <span className={styles.profileInitial}>
-              {user?.username?.charAt(0)?.toUpperCase() || 'U'}
-            </span>
+            {user?.profilePicture ? (
+              <img
+                src={user.profilePicture}
+                alt={user.username || "User"}
+                className={styles.profileImage}
+              />
+            ) : (
+              <span className={styles.profileInitial}>
+                {user?.username?.charAt(0)?.toUpperCase() || "U"}
+              </span>
+            )}
           </div>
           <div className={styles.profileInfo}>
-            <span className={styles.profileName}>{user?.username || 'User'}</span>
-            <span className={styles.profileId}>#{user?.id?.slice(-5) || '00000'}</span>
+            <span className={styles.profileName}>
+              {user?.username || "User"}
+            </span>
+            <span className={styles.profileId}>
+              #{user?.id?.slice(-5) || "00000"}
+            </span>
           </div>
-          <span className={`${styles.dropdownIcon} ${isDropdownOpen ? styles.dropdownOpen : ''}`}>▼</span>
-          
+          <span
+            className={`${styles.dropdownIcon} ${
+              isDropdownOpen ? styles.dropdownOpen : ""
+            }`}
+          >
+            ▼
+          </span>
+
           {/* Dropdown Menu */}
           {isDropdownOpen && (
             <div className={styles.dropdownMenu}>
-              <div className={styles.dropdownItem} onClick={handleSettingsClick}>
+              <div
+                className={styles.dropdownItem}
+                onClick={handleSettingsClick}
+              >
                 <span className={styles.dropdownIcon}>⚙️</span>
                 <span>Settings</span>
               </div>
