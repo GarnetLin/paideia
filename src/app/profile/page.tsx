@@ -21,6 +21,7 @@ export default function Profile() {
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form states
@@ -354,12 +355,23 @@ export default function Profile() {
   return (
     <div className={styles.page}>
       {/* Sidebar */}
-      <Sidebar activeTab="profile" />
+      <Sidebar
+        activeTab="profile"
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
 
       {/* Main Content */}
       <div className={styles.mainContent}>
         {/* Header */}
         <header className={styles.header}>
+          <button
+            className={styles.mobileMenuButton}
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            aria-label="Toggle menu"
+          >
+            ☰
+          </button>
           <div className={styles.headerLeft}>
             <h2 className={styles.pageTitle}>Profile Settings</h2>
           </div>

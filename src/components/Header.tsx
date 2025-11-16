@@ -22,6 +22,7 @@ interface HeaderProps {
   }[];
   showNotifications?: boolean;
   notificationCount?: number;
+  onMenuClick?: () => void;
 }
 
 export default function Header({
@@ -30,6 +31,7 @@ export default function Header({
   breadcrumb,
   showNotifications = true,
   notificationCount = 2,
+  onMenuClick,
 }: HeaderProps) {
   const router = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -69,6 +71,15 @@ export default function Header({
 
   return (
     <header className={styles.header}>
+      {onMenuClick && (
+        <button
+          className={styles.mobileMenuButton}
+          onClick={onMenuClick}
+          aria-label="Toggle menu"
+        >
+          ☰
+        </button>
+      )}
       <div className={styles.headerLeft}>
         {breadcrumb && breadcrumb.length > 0 && (
           <div className={styles.breadcrumb}>

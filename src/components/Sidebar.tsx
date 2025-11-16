@@ -6,17 +6,26 @@ import styles from "./sidebar.module.css";
 interface SidebarProps {
   activeTab?: string;
   onTabChange?: (tab: string) => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 export default function Sidebar({
   activeTab = "overview",
   onTabChange,
+  isOpen = false,
+  onClose,
 }: SidebarProps) {
   const router = useRouter();
 
   const handleTabClick = (tab: string) => {
     if (onTabChange) {
       onTabChange(tab);
+    }
+
+    // Close mobile menu when navigating
+    if (onClose) {
+      onClose();
     }
 
     // Handle navigation for specific tabs
@@ -37,8 +46,15 @@ export default function Sidebar({
   };
 
   return (
-    <aside className={styles.sidebar}>
-      <div className={styles.sidebarContent}>
+    <>
+      {isOpen && (
+        <div
+          className={`${styles.sidebarOverlay} ${isOpen ? styles.active : ""}`}
+          onClick={onClose}
+        />
+      )}
+      <aside className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}>
+        <div className={styles.sidebarContent}>
         {/* Branding */}
         <div className={styles.branding}>
           <div className={styles.brandIcon}>📖</div>
@@ -69,5 +85,6 @@ export default function Sidebar({
         </nav>
       </div>
     </aside>
+    </>
   );
 }

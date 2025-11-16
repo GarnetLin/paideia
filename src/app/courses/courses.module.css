@@ -553,6 +553,7 @@
 
   .mainContent {
     margin-left: 0;
+    width: 100%;
   }
 
   .content {
@@ -561,6 +562,94 @@
 
   .filters {
     flex-direction: column;
+    gap: 1rem;
+  }
+
+  .searchBar {
+    width: 100%;
+  }
+
+  .filterButtons {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filterButton {
+    flex: 1;
+    min-width: auto;
+    padding: 0.625rem 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .courseGrid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .courseCard {
+    padding: 1.25rem;
+  }
+
+  .courseIcon {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.5rem;
+  }
+
+  .courseTitle {
+    font-size: 1.125rem;
+  }
+
+  .courseDescription {
+    font-size: 0.875rem;
+  }
+
+  .modalContent {
+    max-width: 95%;
+    margin: 1rem;
+  }
+
+  .modalHeader {
+    padding: 1rem;
+  }
+
+  .modalTitle {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: 0.75rem;
+  }
+
+  .filterButton {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .courseCard {
+    padding: 1rem;
+  }
+
+  .courseIcon {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.25rem;
+  }
+
+  .courseTitle {
+    font-size: 1rem;
+  }
+
+  .modalContent {
+    max-width: 100%;
+    margin: 0.5rem;
+    border-radius: 1rem;
+  }
+
+  .modalHeader {
+    padding: 0.875rem;
   }
 
   .filterSelect {

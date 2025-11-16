@@ -28,6 +28,7 @@ export default function Home() {
     fetchRoadmaps,
   } = useRoadmapCache();
   const hasFetched = useRef(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Fetch roadmaps from backend (only once)
   useEffect(() => {
@@ -154,7 +155,11 @@ export default function Home() {
   return (
     <div className={styles.page}>
       {/* Sidebar */}
-      <Sidebar activeTab="overview" />
+      <Sidebar
+        activeTab="overview"
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
 
       {/* Main Content */}
       <div className={styles.mainContent}>
@@ -163,6 +168,7 @@ export default function Home() {
           title="Dashboard"
           user={user}
           breadcrumb={[{ label: "Home" }]}
+          onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)}
         />
 
         {/* Content Area */}

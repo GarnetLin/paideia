@@ -186,13 +186,93 @@
 }
 
 
+/* Mobile Menu Button */
+.mobileMenuButton {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  margin-right: 1rem;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s ease;
+}
+
+.mobileMenuButton:hover {
+  background: var(--hover-bg);
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
+  .mobileMenuButton {
+    display: flex;
+  }
+
   .header {
-    padding: 1rem;
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .headerLeft {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .breadcrumb {
+    font-size: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .pageTitle {
+    font-size: 1.125rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .headerRight {
     gap: 0.5rem;
+  }
+
+  .userProfile {
+    padding: 0.375rem;
+  }
+
+  .profileInfo {
+    display: none;
+  }
+
+  .profilePicture {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .profileInitial {
+    font-size: 0.75rem;
+  }
+
+  .dropdownMenu {
+    right: 0;
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 0.5rem;
+  }
+
+  .pageTitle {
+    font-size: 1rem;
+  }
+
+  .breadcrumb {
+    display: none;
   }
 }

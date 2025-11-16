@@ -61,6 +61,7 @@ export default function CourseDetails() {
     null
   );
   const [showCongratsAnimation, setShowCongratsAnimation] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const hasFetched = useRef(false);
 
   // Fetch roadmap data from cache or backend
@@ -633,7 +634,11 @@ export default function CourseDetails() {
   return (
     <div className={styles.page}>
       {/* Sidebar */}
-      <Sidebar activeTab="courses" />
+      <Sidebar
+        activeTab="courses"
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
 
       {/* Main Content */}
       <div className={styles.mainContent}>
@@ -645,6 +650,7 @@ export default function CourseDetails() {
             { label: "Courses", href: "/courses" },
             { label: displayRoadmapData.title },
           ]}
+          onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)}
         />
 
         {/* Congratulations Animation */}

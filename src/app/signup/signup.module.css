@@ -364,18 +364,74 @@
 @media (max-width: 768px) {
   .container {
     flex-direction: column;
+    padding: 1rem;
+    min-height: 100vh;
   }
   
   .left {
-    flex: 0 0 40%;
+    flex: 0 0 auto;
+    padding: 2rem 1rem;
+    min-height: auto;
   }
   
   .brandTitle {
-    font-size: 2.5rem;
+    font-size: 2rem;
   }
   
   .right {
     box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.1);
+    padding: 2rem 1.5rem;
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+
+  .formTitle {
+    font-size: 1.5rem;
+  }
+
+  .formDescription {
+    font-size: 0.875rem;
+  }
+
+  .inputGroup {
+    margin-bottom: 1rem;
+  }
+
+  .inputGroup input {
+    padding: 0.875rem;
+    font-size: 1rem;
+  }
+
+  .submitButton {
+    padding: 0.875rem;
+    font-size: 1rem;
+  }
+
+  .footerLinks {
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0.5rem;
+  }
+
+  .left {
+    padding: 1.5rem 1rem;
+  }
+
+  .brandTitle {
+    font-size: 1.75rem;
+  }
+
+  .right {
+    padding: 1.5rem 1rem;
+  }
+
+  .formTitle {
+    font-size: 1.25rem;
   }
 }
   

@@ -205,6 +205,28 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
+}
+
+.mobileMenuButton {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  margin-right: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s ease;
+}
+
+.mobileMenuButton:hover {
+  background: var(--hover-bg);
 }
 
 .pageTitle {
@@ -1576,45 +1598,154 @@ input:checked + .toggleSlider:before {
 
   .rightColumn {
     order: -1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dangerSection {
+    order: 999;
+    margin-top: auto;
   }
 }
 
 @media (max-width: 768px) {
-  .sidebar {
-    width: 100%;
-    position: relative;
-    height: auto;
-  }
-
   .mainContent {
     margin-left: 0;
+    width: 100%;
+  }
+
+  .mobileMenuButton {
+    display: flex;
   }
 
   .header {
-    padding: 1rem;
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .headerLeft {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pageTitle {
+    font-size: 1.125rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .content {
     padding: 1rem;
   }
 
-  .profileHeader {
-    flex-direction: column;
+  .contentGrid {
     gap: 1rem;
-    align-items: flex-start;
+  }
+
+  .profileHeader {
+    padding: 1.25rem;
+  }
+
+  .profileHeaderContent {
+    flex-direction: column;
+    gap: 1.5rem;
   }
 
   .profileImageSection {
+    width: 100%;
+    align-items: center;
+  }
+
+  .profileImageContainer {
+    width: 100%;
+    align-items: center;
+  }
+
+  .profileImage {
+    width: 120px;
+    height: 120px;
+  }
+
+  .profileImageLarge {
+    width: 120px;
+    height: 120px;
+  }
+
+  .profileImageInitial {
+    font-size: 3rem;
+  }
+
+  .avatarActions {
+    flex-direction: row;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .profileInfoSection {
+    width: 100%;
+  }
+
+  .profileBasicInfo {
+    text-align: center;
+  }
+
+  .profileName {
+    font-size: 1.75rem;
+  }
+
+  .profileActions {
     flex-direction: column;
-    text-align: left;
+    width: 100%;
+  }
+
+  .editButton,
+  .saveButton {
+    width: 100%;
+  }
+
+  .infoSection {
+    padding: 1.25rem;
   }
 
   .formGrid {
     grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .inputGroup {
+    width: 100%;
+  }
+
+  .sidebarSection {
+    padding: 1.25rem;
+  }
+
+  .settingsSection {
+    order: 1;
+  }
+
+  .dangerSection {
+    order: 999;
+    margin-top: 2rem;
   }
 
   .statsGrid {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .statCard {
+    padding: 1rem;
+  }
+
+  .deleteModal {
+    max-width: 95%;
+    margin: 1rem;
+  }
+
+  .modalBody {
+    padding: 1.25rem;
   }
 
   /* Toast responsive design */
@@ -1624,5 +1755,61 @@ input:checked + .toggleSlider:before {
     left: 1rem;
     max-width: none;
     min-width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: 0.75rem;
+  }
+
+  .profileHeader {
+    padding: 1rem;
+  }
+
+  .profileImage {
+    width: 100px;
+    height: 100px;
+  }
+
+  .profileImageLarge {
+    width: 100px;
+    height: 100px;
+  }
+
+  .profileImageInitial {
+    font-size: 2.5rem;
+  }
+
+  .profileName {
+    font-size: 1.5rem;
+  }
+
+  .infoSection,
+  .sidebarSection {
+    padding: 1rem;
+  }
+
+  .deleteModal {
+    max-width: 100%;
+    margin: 0.5rem;
+    border-radius: 1rem;
+  }
+
+  .modalHeader {
+    padding: 1rem 1rem 0.75rem 1rem;
+  }
+
+  .modalBody {
+    padding: 1rem;
+  }
+
+  .modalActions {
+    flex-direction: column;
+  }
+
+  .cancelButton,
+  .confirmDeleteButton {
+    width: 100%;
   }
 }

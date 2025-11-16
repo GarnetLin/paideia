@@ -126,11 +126,64 @@
 }
 
 
+/* Sidebar Overlay for Mobile */
+.sidebarOverlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.sidebarOverlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
+  .sidebarOverlay {
+    display: block;
+  }
+
   .sidebar {
-    width: 100%;
-    position: relative;
-    height: auto;
+    width: 280px;
+    max-width: 85vw;
+    position: fixed;
+    top: 0;
+    left: -100%;
+    z-index: 1000;
+    transition: left 0.3s ease;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: 2px 0 8px var(--shadow-lg);
+  }
+
+  .sidebar.open {
+    left: 0;
+  }
+
+  .sidebarContent {
+    padding: 1rem;
+  }
+
+  .branding {
+    margin-bottom: 1.5rem;
+  }
+
+  .brandName {
+    font-size: 1.125rem;
+  }
+
+  .navItem {
+    padding: 1rem;
+    font-size: 1rem;
   }
 }

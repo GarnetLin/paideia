@@ -48,6 +48,7 @@ export default function Courses() {
   const [selectedLevel, setSelectedLevel] = useState("All");
   const [sortBy] = useState("popular");
   const [aiPrompt, setAiPrompt] = useState("");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -301,12 +302,17 @@ export default function Courses() {
   return (
     <div className={styles.page}>
       {/* Sidebar */}
-      <Sidebar activeTab="courses" />
+      <Sidebar
+        activeTab="courses"
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
 
       {/* Main Content */}
       <div className={styles.mainContent}>
         {/* Header */}
         <Header
+          onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)}
           title="Courses"
           user={user}
           breadcrumb={[{ label: "Home", href: "/home" }, { label: "Courses" }]}
