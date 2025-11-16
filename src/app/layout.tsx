@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { RoadmapCacheProvider } from "../contexts/RoadmapCacheContext";
+import { Providers } from "../components/Providers";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Paideia",
+  title: "Skilldeia",
   description: "Master your learning",
 };
 
@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <RoadmapCacheProvider>{children}</RoadmapCacheProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

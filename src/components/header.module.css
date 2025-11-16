@@ -1,6 +1,6 @@
 .header {
-  background: #fff;
-  border-bottom: 1px solid #e5e7eb;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border-color);
   padding: 1rem 2rem;
   display: flex;
   justify-content: space-between;
@@ -28,7 +28,7 @@
 .breadcrumbLink {
   background: none;
   border: none;
-  color: #6b7280;
+  color: var(--text-secondary);
   cursor: pointer;
   font-size: 0.875rem;
   transition: color 0.2s ease;
@@ -39,19 +39,19 @@
 }
 
 .breadcrumbSeparator {
-  color: #6b7280;
+  color: var(--text-secondary);
   font-size: 0.875rem;
 }
 
 .breadcrumbCurrent {
-  color: #f3f4f6;
+  color: var(--text-primary);
   font-size: 0.875rem;
 }
 
 .pageTitle {
   font-size: 1.5rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -92,7 +92,7 @@
 }
 
 .userProfile:hover {
-  background: #f3f4f6;
+  background: var(--hover-bg);
 }
 
 .profilePicture {
@@ -126,17 +126,17 @@
 .profileName {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .profileId {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .dropdownIcon {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--text-secondary);
   transition: transform 0.2s ease;
 }
 
@@ -148,11 +148,11 @@
   position: absolute;
   top: 100%;
   right: 0;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
   border-radius: 0.5rem;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 15px -3px var(--shadow-md),
+    0 4px 6px -2px var(--shadow-sm);
   min-width: 160px;
   z-index: 50;
   margin-top: 0.25rem;
@@ -165,12 +165,12 @@
   padding: 0.75rem 1rem;
   cursor: pointer;
   font-size: 0.875rem;
-  color: #374151;
+  color: var(--text-primary);
   transition: background-color 0.2s ease;
 }
 
 .dropdownItem:hover {
-  background: #f3f4f6;
+  background: var(--hover-bg);
 }
 
 .dropdownItem:first-child {
@@ -185,48 +185,6 @@
   font-size: 1rem;
 }
 
-/* Dark theme variant */
-.header.dark {
-  background: #111827;
-  border-bottom-color: #374151;
-}
-
-.header.dark .pageTitle {
-  color: #fff;
-}
-
-.header.dark .breadcrumbCurrent {
-  color: #f3f4f6;
-}
-
-.header.dark .userProfile:hover {
-  background: #374151;
-}
-
-.header.dark .profileName {
-  color: #f3f4f6;
-}
-
-.header.dark .profileId {
-  color: #9ca3af;
-}
-
-.header.dark .dropdownIcon {
-  color: #9ca3af;
-}
-
-.header.dark .dropdownMenu {
-  background: #374151;
-  border-color: #4b5563;
-}
-
-.header.dark .dropdownItem {
-  color: #f3f4f6;
-}
-
-.header.dark .dropdownItem:hover {
-  background: #4b5563;
-}
 
 /* Responsive Design */
 @media (max-width: 768px) {

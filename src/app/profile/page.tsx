@@ -6,16 +6,21 @@ import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import { userService, User, UpdateUserData } from "../../services/api";
 import { compressImage, validateImageFile, notify } from "../../utils";
+import { useTheme } from "../../contexts/ThemeContext";
 import styles from "./profile.module.css";
 
 export default function Profile() {
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const hasFetched = useRef(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form states
@@ -294,15 +299,12 @@ export default function Profile() {
     setIsEditing(false);
   };
 
-  const handleDeleteAccount = async () => {
-    if (
-      !confirm(
-        "Are you sure you want to delete your account? This action cannot be undone."
-      )
-    ) {
-      return;
-    }
+  const handleDeleteAccountClick = () => {
+    setIsDeleteModalOpen(true);
+  };
 
+  const handleDeleteAccountConfirm = async () => {
+    setIsDeletingAccount(true);
     try {
       await userService.deleteAccount();
       localStorage.removeItem("token");
@@ -313,12 +315,21 @@ export default function Profile() {
       notify.error(
         error instanceof Error ? error.message : "Failed to delete account"
       );
+      setIsDeletingAccount(false);
     }
   };
 
-  const handleResetPassword = async () => {
-    if (!user?.email) return;
+  const handleDeleteAccountCancel = () => {
+    setIsDeleteModalOpen(false);
+  };
 
+  const handleResetPassword = async () => {
+    if (!user?.email) {
+      notify.error("Email address not found");
+      return;
+    }
+
+    setIsResettingPassword(true);
     try {
       await userService.resetPassword(user.email);
       notify.success("Password reset email sent! Check your inbox. 📧", {
@@ -326,9 +337,13 @@ export default function Profile() {
       });
     } catch (error) {
       console.error("Error resetting password:", error);
-      notify.error(
-        error instanceof Error ? error.message : "Failed to send reset email"
-      );
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to send reset email. Please try again.";
+      notify.error(errorMessage);
+    } finally {
+      setIsResettingPassword(false);
     }
   };
 
@@ -389,10 +404,14 @@ export default function Profile() {
             <div className={styles.leftColumn}>
               {/* Profile Header */}
               <section className={styles.profileHeader}>
-                <div className={styles.profileInfoContainer}>
+                <div className={styles.profileHeaderContent}>
                   <div className={styles.profileImageSection}>
                     <div className={styles.profileImageContainer}>
-                      <div className={styles.profileImage}>
+                      <div 
+                        className={`${styles.profileImage} ${isUploadingAvatar ? styles.profileImageDisabled : ''}`}
+                        onClick={!isUploadingAvatar ? handleAvatarChange : undefined}
+                        title={isUploadingAvatar ? "Uploading..." : "Click to upload avatar"}
+                      >
                         {isUploadingAvatar ? (
                           <div className={styles.uploadingSpinner}>
                             <div className={styles.spinner}></div>
@@ -409,79 +428,74 @@ export default function Profile() {
                           </span>
                         )}
                       </div>
-                    </div>
-                    <div className={styles.profileBasicInfo}>
-                      <h1 className={styles.profileName}>{user.username}</h1>
-                      <p className={styles.memberSince}>
-                        Member since{" "}
-                        {new Date(user.createdAt).toLocaleDateString()}
-                      </p>
-                      <div className={styles.avatarActionsContainer}>
-                        <div className={styles.avatarActions}>
+                      <div className={styles.avatarActions}>
+                        <button
+                          className={styles.changePhotoButton}
+                          onClick={handleAvatarChange}
+                          disabled={isUploadingAvatar}
+                          title={isUploadingAvatar ? "Uploading avatar..." : "Upload new avatar"}
+                        >
+                          <span className={styles.buttonIcon}>📷</span>
+                          {isUploadingAvatar ? "Uploading..." : "Upload"}
+                        </button>
+                        {user.profilePicture && (
                           <button
-                            className={`${styles.changePhotoButton} ${
-                              isUploadingAvatar ? styles.buttonLoading : ""
-                            }`}
-                            onClick={handleAvatarChange}
-                            disabled={isUploadingAvatar}
-                          >
-                            {isUploadingAvatar ? (
-                              <>
-                                <div className={styles.buttonIcon}></div>
-                                Uploading..
-                              </>
-                            ) : (
-                              <>
-                                <span className={styles.buttonIcon}>➕</span>
-                                Upload
-                              </>
-                            )}
-                          </button>
-                          <button
-                            className={`${styles.deletePhotoButton} ${
-                              !user.profilePicture ? styles.buttonDisabled : ""
-                            } ${isUploadingAvatar ? styles.buttonLoading : ""}`}
+                            className={styles.deletePhotoButton}
                             onClick={handleDeleteAvatar}
-                            disabled={!user.profilePicture || isUploadingAvatar}
+                            disabled={isUploadingAvatar}
+                            title={isUploadingAvatar ? "Please wait..." : "Delete avatar"}
                           >
-                            {isUploadingAvatar ? (
-                              <>
-                                <div className={styles.buttonSpinner}></div>
-                                Deleting..
-                              </>
-                            ) : (
-                              <>
-                                <span className={styles.buttonIcon}>🗑️</span>
-                                Delete
-                              </>
-                            )}
+                            <span className={styles.buttonIcon}>🗑️</span>
+                            Delete
                           </button>
-                        </div>
+                        )}
                       </div>
                     </div>
-                    <p className={styles.profileEmail}>{user.email}</p>
                   </div>
-                </div>
 
-                <div className={styles.profileActions}>
-                  <button
-                    className={styles.editButton}
-                    onClick={() =>
-                      isEditing ? handleCancel() : setIsEditing(true)
-                    }
-                    disabled={isSaving}
-                  >
-                    {isEditing ? "Cancel" : "Edit Profile"}
-                  </button>
-                  {isEditing && (
-                    <button
-                      className={styles.saveButton}
-                      onClick={handleSave}
-                      disabled={isSaving}
-                    >
-                      {isSaving ? "Saving..." : "Save Changes"}
-                    </button>
-                  )}
+                  <div className={styles.profileInfoSection}>
+                    <div className={styles.profileBasicInfo}>
+                      <h1 className={styles.profileName}>{user.username}</h1>
+                      <div className={styles.profileMeta}>
+                        <span className={styles.profileEmail}>
+                          <span className={styles.metaIcon}>✉️</span>
+                          {user.email}
+                        </span>
+                        <span className={styles.memberSince}>
+                          <span className={styles.metaIcon}>📅</span>
+                          Member since {new Date(user.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className={styles.profileActions}>
+                      <button
+                        className={styles.editButton}
+                        onClick={() =>
+                          isEditing ? handleCancel() : setIsEditing(true)
+                        }
+                        disabled={isSaving}
+                      >
+                        {isEditing ? "Cancel" : "Edit Profile"}
+                      </button>
+                      {isEditing && (
+                        <button
+                          className={styles.saveButton}
+                          onClick={handleSave}
+                          disabled={isSaving}
+                        >
+                          {isSaving ? (
+                            <>
+                              <span className={styles.buttonSpinner}></span>
+                              Saving...
+                            </>
+                          ) : (
+                            "Save Changes"
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </section>
 
@@ -592,29 +606,7 @@ export default function Profile() {
 
             {/* Right Column - Stats & Settings */}
             <div className={styles.rightColumn}>
-              {/* Learning Stats */}
-              <section className={styles.statsSection}>
-                <h3 className={styles.sidebarTitle}>Learning Statistics</h3>
-                <div className={styles.statsGrid}>
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>📚</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>18</span>
-                      <span className={styles.statLabel}>Courses Enrolled</span>
-                    </div>
-                  </div>
-
-                  <div className={styles.statCard}>
-                    <div className={styles.statIcon}>✅</div>
-                    <div className={styles.statContent}>
-                      <span className={styles.statNumber}>12</span>
-                      <span className={styles.statLabel}>
-                        Courses Completed
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </section>
+           
 
               {/* Account Settings */}
               <section className={styles.settingsSection}>
@@ -624,24 +616,19 @@ export default function Profile() {
                     <div className={styles.settingIcon}>🔒</div>
                     <div className={styles.settingInfo}>
                       <span className={styles.settingTitle}>
-                        Change Password
+                        Reset Password
                       </span>
                       <span className={styles.settingDescription}>
-                        Update your password
+                        Send password reset email
                       </span>
                     </div>
-                    <button className={styles.settingButton}>Change</button>
-                  </div>
-
-                  <div className={styles.settingItem}>
-                    <div className={styles.settingIcon}>🌐</div>
-                    <div className={styles.settingInfo}>
-                      <span className={styles.settingTitle}>Language</span>
-                      <span className={styles.settingDescription}>
-                        English (US)
-                      </span>
-                    </div>
-                    <button className={styles.settingButton}>Change</button>
+                    <button 
+                      className={styles.settingButton}
+                      onClick={handleResetPassword}
+                      disabled={isResettingPassword}
+                    >
+                      {isResettingPassword ? "Sending..." : "Reset"}
+                    </button>
                   </div>
 
                   <div className={styles.settingItem}>
@@ -649,10 +636,15 @@ export default function Profile() {
                     <div className={styles.settingInfo}>
                       <span className={styles.settingTitle}>Theme</span>
                       <span className={styles.settingDescription}>
-                        Light mode
+                        {theme === "light" ? "Light mode" : "Dark mode"}
                       </span>
                     </div>
-                    <button className={styles.settingButton}>Change</button>
+                    <button 
+                      className={styles.settingButton}
+                      onClick={toggleTheme}
+                    >
+                      {theme === "light" ? "Dark" : "Light"}
+                    </button>
                   </div>
                 </div>
               </section>
@@ -665,7 +657,7 @@ export default function Profile() {
                 <div className={styles.dangerActions}>
                   <button
                     className={styles.dangerButton}
-                    onClick={handleDeleteAccount}
+                    onClick={handleDeleteAccountClick}
                   >
                     Delete Account
                   </button>
@@ -675,6 +667,56 @@ export default function Profile() {
           </div>
         </main>
       </div>
+
+      {/* Delete Account Modal */}
+      {isDeleteModalOpen && (
+        <div className={styles.modalOverlay} onClick={handleDeleteAccountCancel}>
+          <div className={styles.deleteModal} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h3 className={styles.modalTitle}>Delete Account</h3>
+              <button
+                className={styles.modalCloseButton}
+                onClick={handleDeleteAccountCancel}
+                disabled={isDeletingAccount}
+              >
+                ×
+              </button>
+            </div>
+            <div className={styles.modalBody}>
+              <div className={styles.deleteWarning}>
+                <div className={styles.warningIcon}>⚠️</div>
+                <p className={styles.warningText}>
+                  Are you sure you want to delete your account? This action cannot be undone.
+                  All your data, courses, and progress will be permanently deleted.
+                </p>
+              </div>
+              <div className={styles.modalActions}>
+                <button
+                  className={styles.cancelButton}
+                  onClick={handleDeleteAccountCancel}
+                  disabled={isDeletingAccount}
+                >
+                  Cancel
+                </button>
+                <button
+                  className={styles.confirmDeleteButton}
+                  onClick={handleDeleteAccountConfirm}
+                  disabled={isDeletingAccount}
+                >
+                  {isDeletingAccount ? (
+                    <>
+                      <span className={styles.buttonSpinner}></span>
+                      Deleting...
+                    </>
+                  ) : (
+                    "Delete Account"
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

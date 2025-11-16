@@ -843,40 +843,26 @@ export default function CourseDetails() {
                               </div>
                               {itemId && (
                                 <button
-                                  className="stepCheckbox"
+                                  className={styles.stepCheckbox}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     toggleStepCompletion(index);
                                   }}
                                   disabled={isUpdating}
-                                  style={{
-                                    background: isCompleted
-                                      ? "#10b981"
-                                      : "transparent",
-                                    border: isCompleted
-                                      ? "2px solid #10b981"
-                                      : "2px solid #e5e7eb",
-                                    borderRadius: "0.25rem",
-                                    width: "1.5rem",
-                                    height: "1.5rem",
-                                    cursor: isUpdating
-                                      ? "not-allowed"
-                                      : "pointer",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    flexShrink: 0,
-                                    transition: "all 0.2s ease",
-                                    color: isCompleted ? "#fff" : "#6b7280",
-                                    fontSize: "0.875rem",
-                                  }}
+                                  data-completed={isCompleted}
                                   aria-label={
                                     isCompleted
                                       ? "Mark as incomplete"
                                       : "Mark as completed"
                                   }
                                 >
-                                  {isUpdating ? "⏳" : isCompleted ? "✓" : ""}
+                                  {isUpdating ? (
+                                    <span className={styles.checkboxSpinner}>⏳</span>
+                                  ) : isCompleted ? (
+                                    <span className={styles.checkboxCheck}>✓</span>
+                                  ) : (
+                                    <span className={styles.checkboxEmpty}></span>
+                                  )}
                                 </button>
                               )}
                             </div>

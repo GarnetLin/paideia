@@ -42,7 +42,7 @@ export default function Sidebar({
         {/* Branding */}
         <div className={styles.branding}>
           <div className={styles.brandIcon}>📖</div>
-          <h1 className={styles.brandName}>Paideia</h1>
+          <h1 className={styles.brandName}>Skilldeia</h1>
         </div>
 
         {/* Navigation */}

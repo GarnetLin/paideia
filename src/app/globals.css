@@ -6,12 +6,49 @@
   --danger: #e03b3b;
 }
 
+/* Light Theme (default) */
+:root,
+[data-theme="light"] {
+  --background: #ffffff;
+  --foreground: #111827;
+  --card-bg: #ffffff;
+  --card-border: #e5e7eb;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --border-color: #e5e7eb;
+  --hover-bg: #f3f4f6;
+  --input-bg: #ffffff;
+  --input-border: #e5e7eb;
+  --sidebar-bg: #ffffff;
+  --header-bg: #ffffff;
+  --shadow-sm: rgba(0, 0, 0, 0.05);
+  --shadow-md: rgba(0, 0, 0, 0.1);
+  --shadow-lg: rgba(0, 0, 0, 0.15);
+  --gradient-start: #f8fafc;
+  --gradient-end: #f1f5f9;
+}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Dark Theme */
+[data-theme="dark"] {
+  --background: #0f172a;
+  --foreground: #f1f5f9;
+  --card-bg: #1e293b;
+  --card-border: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --hover-bg: #334155;
+  --input-bg: #1e293b;
+  --input-border: #334155;
+  --sidebar-bg: #1e293b;
+  --header-bg: #1e293b;
+  --shadow-sm: rgba(0, 0, 0, 0.3);
+  --shadow-md: rgba(0, 0, 0, 0.4);
+  --shadow-lg: rgba(0, 0, 0, 0.5);
+  --gradient-start: #0f172a;
+  --gradient-end: #1e293b;
 }
 
 /* globals.css (or similar global file) */

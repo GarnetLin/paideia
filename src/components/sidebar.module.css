@@ -1,8 +1,8 @@
 /* Sidebar */
 .sidebar {
   width: 280px;
-  background: #fff;
-  border-right: 1px solid #e5e7eb;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -32,7 +32,7 @@
 .brandName {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1e40af;
+  color: #764ba2 ;
   margin: 0;
 }
 
@@ -53,15 +53,15 @@
   border-radius: 0.5rem;
   cursor: pointer;
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--text-secondary);
   transition: all 0.2s ease;
   text-align: left;
   width: 100%;
 }
 
 .navItem:hover {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--hover-bg);
+  color: var(--text-primary);
 }
 
 .activeNavItem {
@@ -125,29 +125,6 @@
   font-size: 3rem;
 }
 
-/* Dark theme variant for course page */
-.sidebar.dark {
-  background: #111827;
-  border-right-color: #374151;
-}
-
-.sidebar.dark .brandName {
-  color: #1e40af;
-}
-
-.sidebar.dark .navItem {
-  color: #9ca3af;
-}
-
-.sidebar.dark .navItem:hover {
-  background: #374151;
-  color: #f3f4f6;
-}
-
-.sidebar.dark .activeNavItem {
-  background: #1e40af;
-  color: #fff;
-}
 
 /* Responsive Design */
 @media (max-width: 768px) {

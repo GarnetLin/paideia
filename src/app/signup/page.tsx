@@ -96,7 +96,7 @@ export default function SignUp() {
         {/* Left: Branding */}
         <div className={styles.left}>
           <div className={styles.branding}>
-            <h1 className={styles.brandTitle}>Paideia</h1>
+            <h1 className={styles.brandTitle}>Skilldeia</h1>
           </div>
         </div>
 

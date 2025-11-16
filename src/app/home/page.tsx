@@ -290,14 +290,24 @@ export default function Home() {
                       onClick={() => router.push("/courses")}
                       style={{
                         marginTop: "1rem",
-                        padding: "0.75rem 1.5rem",
-                        background: "#3b82f6",
+                        padding: "0.875rem 1.5rem",
+                        background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
                         color: "#fff",
                         border: "none",
-                        borderRadius: "0.5rem",
+                        borderRadius: "0.75rem",
                         cursor: "pointer",
                         fontSize: "0.875rem",
-                        fontWeight: "500",
+                        fontWeight: "600",
+                        boxShadow: "0 4px 15px rgba(102, 126, 234, 0.4)",
+                        transition: "all 0.3s ease",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = "translateY(-2px)";
+                        e.currentTarget.style.boxShadow = "0 6px 20px rgba(102, 126, 234, 0.5)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = "translateY(0)";
+                        e.currentTarget.style.boxShadow = "0 4px 15px rgba(102, 126, 234, 0.4)";
                       }}
                     >
                       Go to Courses
